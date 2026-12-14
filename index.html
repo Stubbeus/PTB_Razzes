@@ -1,2122 +1,866 @@
-```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Packer Treasure Box — Razz Studio</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f3;
-      color: #0f172a;
-    }
-    .font-mono-num {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-    .gb-green { background-color: #203731; }
-    .gb-green-dark { background-color: #152621; }
-    .gb-gold { background-color: #FFB612; }
-    .gb-gold-text { color: #FFB612; }
-    .dice-box {
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dice-rolling {
-      animation: diceShake 0.45s infinite;
-    }
-    @keyframes diceShake {
-      0% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-12deg) scale(1.06); }
-      50% { transform: rotate(10deg) scale(0.96); }
-      75% { transform: rotate(-8deg) scale(1.04); }
-      100% { transform: rotate(0deg) scale(1); }
-    }
-    @keyframes pulseRec {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-    .rec-dot {
-      animation: pulseRec 1.1s infinite;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Packer Treasure Box — Razz Studio</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f3; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .gb-green { background-color: #203731; }
+  .gb-dark { background-color: #13231f; }
+  .gb-gold { background-color: #FFB612; }
+  .card { background: #fff; border-radius: 1rem; padding: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+  .inp { width: 100%; border-radius: 0.75rem; border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 16px !important; background: #fff; }
+  .inp:focus { outline: none; border-color: #203731; box-shadow: 0 0 0 2px rgba(32,55,49,0.2); }
+  .lbl { display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.25rem; }
+  .btn-g { background: #203731; color: #fff; font-weight: 800; border-radius: 0.75rem; font-size: 0.75rem; transition: transform 0.1s; }
+  .btn-y { background: #FFB612; color: #203731; font-weight: 900; border-radius: 0.75rem; font-size: 0.75rem; transition: transform 0.1s; }
+  .btn-g:active, .btn-y:active { transform: scale(0.97); }
+  select, textarea { font-size: 16px !important; }
+  @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-12deg) scale(1.06)} 75%{transform:rotate(12deg) scale(0.96)} }
+  .rolling { animation: shake 0.35s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .rec-pulse { animation: pulse 1s infinite; }
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen pb-24">
+<div id="bootWarn" class="bg-red-700 text-white text-xs font-bold px-3 py-2 text-center">⚠️ Der Code wurde beim Einfügen abgeschnitten (Dateiende fehlt)! Bitte index.html herunterladen und bei GitHub per „Upload files“ hochladen.</div>
 
-  <!-- Top Header with Live Precision World Clock -->
-  <header class="gb-green text-white shadow-lg sticky top-0 z-30 border-b-4 border-[#FFB612]">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl gb-gold text-[#203731] font-extrabold flex items-center justify-center text-lg shadow-inner select-none">
-          G
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Packer Treasure Box</h1>
-            <span class="text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFB612]/20 text-[#FFB612] border border-[#FFB612]/40">Razz Studio</span>
-          </div>
-          <p id="headerRazzSubtitle" class="text-xs text-emerald-200/90 truncate max-w-[260px] sm:max-w-md">Lade Razz...</p>
-        </div>
-      </div>
-
-      <!-- Live Precision World Clock -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <div class="gb-green-dark border border-emerald-700/70 rounded-xl px-3 py-1.5 flex items-center gap-2.5 shadow-inner">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <div>
-            <div id="liveClockDisplay" class="font-mono-num text-sm sm:text-base font-bold text-[#FFB612] leading-tight">--.--.---- • --:--:--</div>
-            <div class="flex items-center gap-1.5 text-[10px] text-emerald-200/80">
-              <span>Offizielle Weltzeit:</span>
-              <select id="timezoneSelect" onchange="handleTimezoneChange(this.value)" class="bg-transparent text-emerald-100 font-semibold focus:outline-none cursor-pointer underline decoration-dotted">
-                <option value="Europe/Berlin" class="text-slate-900">DE (MEZ/MESZ)</option>
-                <option value="UTC" class="text-slate-900">UTC Weltzeit</option>
-                <option value="Asia/Bangkok" class="text-slate-900">ICT (Bangkok)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
+<header class="gb-green text-white sticky top-0 z-30 border-b-4 border-[#FFB612] shadow-md">
+  <div class="max-w-xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl gb-gold text-[#203731] font-black flex items-center justify-center text-base shrink-0">G</div>
+      <div class="min-w-0">
         <div class="flex items-center gap-1.5">
-          <button id="btnNewRazzModal" onclick="openNewRazzModal()" class="px-3 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1.5 border border-emerald-600/50 transition">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Neues Razz</span>
-          </button>
-          <button id="btnExportJson" onclick="exportBackupJson()" title="JSON-Backup speichern" class="px-2.5 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1 border border-emerald-600/50 transition">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span class="hidden md:inline">Backup</span>
-          </button>
-          <label for="jsonImportInput" title="JSON-Backup laden" class="px-2.5 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1 border border-emerald-600/50 transition cursor-pointer">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          </label>
-          <input id="jsonImportInput" type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+          <h1 class="text-sm font-extrabold truncate">Packer Razz Studio</h1>
+          <span id="jsBootDot" class="w-2.5 h-2.5 rounded-full bg-red-400 shrink-0" title="JS Status"></span>
         </div>
+        <p id="hdrSub" class="text-[11px] text-emerald-200 truncate">60 Lose • Platz #7</p>
       </div>
     </div>
-
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pt-1">
-      <button id="tabBtnSetup" onclick="switchTab('setup')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 bg-[#f1f5f3] text-[#203731]">
-        <span>1. Setup &amp; Kommentare</span>
-      </button>
-      <button id="tabBtnList" onclick="switchTab('list')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/60">
-        <span>2. Losliste &amp; PayPal</span>
-        <span id="navBadgeSlots" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-950/70 text-[#FFB612] font-mono-num">0/60</span>
-      </button>
-      <button id="tabBtnDraw" onclick="switchTab('draw')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/60">
-        <span>3. Verlosung &amp; Video</span>
-        <span id="navBadgeRec" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-red-600 text-white font-bold uppercase">REC</span>
-      </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="gb-dark border border-emerald-700/70 rounded-xl px-2.5 py-1 text-right">
+        <div id="clockTxt" class="mono text-xs sm:text-sm font-bold text-[#FFB612] leading-tight">JS lädt...</div>
+        <select id="tzSel" onchange="setTz(this.value)" class="bg-transparent text-[10px] text-emerald-200 font-semibold focus:outline-none">
+          <option value="Europe/Berlin" class="text-slate-900">MEZ/MESZ (DE)</option>
+          <option value="UTC" class="text-slate-900">UTC Weltzeit</option>
+          <option value="Asia/Bangkok" class="text-slate-900">ICT (Thailand)</option>
+        </select>
+      </div>
+      <button id="btnMenuModal" onclick="toggleModal('menuModal', true)" class="p-2 rounded-xl bg-emerald-800/80 border border-emerald-600/50 text-xs font-bold" aria-label="Menü">☰</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+<main class="max-w-xl mx-auto px-3.5 py-3.5 space-y-3.5">
 
-    <!-- KPI Summary Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Belegte Lose</div>
-        <div id="kpiSlots" class="text-xl font-extrabold text-slate-900 font-mono-num mt-0.5">0 / 60</div>
-        <div id="kpiSlotsSub" class="text-xs text-slate-500 mt-0.5">Noch 60 frei</div>
-      </div>
-      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gesamtvolumen / Lospreis</div>
-        <div id="kpiVolume" class="text-xl font-extrabold text-slate-900 font-mono-num mt-0.5">300,00 €</div>
-        <div id="kpiPricePerSlot" class="text-xs text-slate-500 mt-0.5">60 × 5,00 € pro Los</div>
-      </div>
-      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">PayPal-Eingang</div>
-        <div id="kpiPaid" class="text-xl font-extrabold text-emerald-700 font-mono-num mt-0.5">0,00 €</div>
-        <div id="kpiUnpaidSub" class="text-xs text-amber-600 font-medium mt-0.5">0 Personen offen</div>
-      </div>
-      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gewinner-Regel</div>
-        <div id="kpiWinnerRank" class="text-xl font-extrabold text-[#203731] font-mono-num mt-0.5">Platz #7</div>
-        <div id="kpiDrawStatus" class="text-xs text-slate-500 mt-0.5">Bereit zur Auslosung</div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 1: SETUP & KOMMENTAR / SCREENSHOT IMPORT -->
-    <!-- ========================================== -->
-    <section id="viewSetup" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- Left: Razz Configuration -->
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="settings-2" class="w-4 h-4 text-[#203731]"></i>
-              <span>Razz-Parameter festlegen</span>
-            </h2>
-            <button id="btnFillDemoRazz" onclick="fillFullDemoRazz()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">
-              60er Demo komplett füllen
-            </button>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <label for="inputRazzTitle" class="block text-xs font-semibold text-slate-700 mb-1">Objekt / Memorabilia-Titel</label>
-              <input id="inputRazzTitle" type="text" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#203731]" placeholder="z. B. Packer Treasure Box #14 – Signierter Helm" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="inputSlotCount" class="block text-xs font-semibold text-slate-700 mb-1">Anzahl Lose</label>
-                <input id="inputSlotCount" type="number" min="2" max="500" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
-              </div>
-              <div>
-                <label for="inputSlotPrice" class="block text-xs font-semibold text-slate-700 mb-1">Preis pro Los (€)</label>
-                <input id="inputSlotPrice" type="number" min="0.5" step="0.5" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="inputWinnerRank" class="block text-xs font-semibold text-slate-700 mb-1">Gewinner-Platz auf Liste</label>
-                <input id="inputWinnerRank" type="number" min="1" max="500" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num font-bold text-[#203731] bg-amber-50/60 focus:outline-none focus:ring-2 focus:ring-[#203731]" />
-                <p class="text-[11px] text-slate-500 mt-1">z. B. <strong>1</strong> (Erster) oder <strong>7</strong> (Siebter gewinnt)</p>
-              </div>
-              <div>
-                <label for="inputPaypalInfo" class="block text-xs font-semibold text-slate-700 mb-1">PayPal-Konto (für Posts)</label>
-                <input id="inputPaypalInfo" type="text" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#203731]" placeholder="paypal.me/PackerBox (F&amp;F)" />
-              </div>
-            </div>
-
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-              <div>
-                <div class="text-xs font-semibold text-slate-800">Bezahl-Haken aktivieren</div>
-                <div class="text-[11px] text-slate-500">Optional für eigene Admin-Verlosungen</div>
-              </div>
-              <label class="inline-flex items-center cursor-pointer">
-                <input id="togglePaymentTracking" type="checkbox" onchange="togglePaymentTrackingChange(this.checked)" class="sr-only peer" checked />
-                <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-[#203731]"></div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Manual Quick Add inside Setup -->
-          <div class="pt-3 border-t border-slate-200 space-y-2.5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Manuelle Schnell-Zuweisung</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input id="manualBuyerName" type="text" placeholder="Name (z. B. Markus)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#203731]" />
-              <input id="manualSlotsSpec" type="text" placeholder="Nr. (50-54) oder Anz. (5)" class="sm:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
-              <button id="btnManualAssign" onclick="handleManualAssign()" class="sm:col-span-3 rounded-xl gb-green hover:bg-emerald-900 text-white font-bold text-xs px-3 py-2 transition">
-                Zuweisen
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500">Tipp: Bereich wie <code class="bg-slate-100 px-1 rounded">50-54</code>, Einzelnummern <code class="bg-slate-100 px-1 rounded">12, 18</code> oder reine Anzahl <code class="bg-slate-100 px-1 rounded">5</code> für nächste freie Lose.</p>
-          </div>
-        </div>
-
-        <!-- Right: Facebook Comment Text Parser & OpenRouter Screenshot OCR -->
-        <div class="lg:col-span-7 space-y-5">
-
-          <!-- Method A: Smart Copy-Paste Parser (Zero-Cost, Instant) -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <i data-lucide="message-square-text" class="w-4 h-4 text-[#203731]"></i>
-                  <span>Variante A: Facebook-Kommentare einfügen (Sofort-Parser)</span>
-                </h2>
-                <p class="text-xs text-slate-500">Erkennt sowohl Wunschnummern (<span class="font-mono-num">50-54</span>) als auch Mengen (<span class="italic">„Ich nehme 5 Lose“</span>).</p>
-              </div>
-              <button id="btnInsertSampleComments" onclick="insertSampleComments()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                Beispiel-Kommentare testen
-              </button>
-            </div>
-
-            <textarea id="commentPasteArea" rows="5" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" placeholder="Kommentare aus Facebook hier reinkopieren, z. B.:&#10;Markus Weber: Ich nehme 5 Lose&#10;Philipp Klein: 50-54 bitte&#10;Sabine Koch: nehme 3 Stück&#10;Jan Hoffmann: 21, 22 und 23"></textarea>
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-500">Format je Zeile oder FB-Block: Name + Wunsch-Lose / Anzahl</span>
-              <div class="flex items-center gap-2">
-                <button id="btnPreviewComments" onclick="parseAndApplyComments(false)" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
-                  Vorschau prüfen
-                </button>
-                <button id="btnApplyComments" onclick="parseAndApplyComments(true)" class="px-4 py-2 rounded-xl gb-green hover:bg-emerald-900 text-white text-xs font-bold transition flex items-center gap-1.5">
-                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
-                  <span>Direkt in Losliste eintragen</span>
-                </button>
-              </div>
-            </div>
-
-            <div id="parserPreviewBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1.5"></div>
-          </div>
-
-          <!-- Method B: Screenshot Upload via OpenRouter Vision API -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <i data-lucide="image-plus" class="w-4 h-4 text-[#203731]"></i>
-                  <span>Variante B: Facebook-Screenshots auslesen (KI-Vision)</span>
-                </h2>
-                <p class="text-xs text-slate-500">Mehrere Kommentar-Screenshots hochladen und automatisch via OpenRouter Vision zuordnen lassen.</p>
-              </div>
-              <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-semibold">OpenRouter</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label for="inputOpenRouterKey" class="block text-[11px] font-semibold text-slate-600 mb-1">OpenRouter API-Key</label>
-                <input id="inputOpenRouterKey" type="password" oninput="updateOpenRouterSettings()" placeholder="sk-or-v1-..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
-              </div>
-              <div>
-                <label for="selectVisionModel" class="block text-[11px] font-semibold text-slate-600 mb-1">Vision-Modell</label>
-                <select id="selectVisionModel" onchange="updateOpenRouterSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#203731]">
-                  <option value="google/gemini-2.5-flash">google/gemini-2.5-flash (Schnell &amp; günstig)</option>
-                  <option value="openai/gpt-4o-mini">openai/gpt-4o-mini</option>
-                  <option value="anthropic/claude-3.5-sonnet">anthropic/claude-3.5-sonnet</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <label for="screenshotInput" class="px-3.5 py-2 rounded-xl border-2 border-dashed border-emerald-700/40 hover:border-emerald-700 bg-emerald-50/40 text-xs font-bold text-[#203731] cursor-pointer transition flex items-center gap-2">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <span id="screenshotCountLabel">Screenshots auswählen (Mehrfachauswahl)</span>
-              </label>
-              <input id="screenshotInput" type="file" accept="image/*" multiple onchange="handleScreenshotsSelected(event)" class="hidden" />
-
-              <button id="btnAnalyzeScreenshots" onclick="analyzeScreenshotsWithAI()" class="px-4 py-2 rounded-xl gb-gold hover:brightness-95 text-[#203731] text-xs font-extrabold transition flex items-center gap-1.5">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>Screenshots auswerten</span>
-              </button>
-            </div>
-            <div id="screenshotStatusBox" class="hidden rounded-xl p-3 text-xs border"></div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 2: LOSLISTE (1-60), PAYPAL & @-REMINDER -->
-    <!-- ========================================== -->
-    <section id="viewList" class="hidden space-y-5">
-
-      <!-- Payment Reminder Bar -->
-      <div id="paymentReminderPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="at-sign" class="w-4 h-4 text-amber-600"></i>
-              <span>Facebook @-Zahlungserinnerung</span>
-            </h2>
-            <p class="text-xs text-slate-500">Erstellt automatisch den fertigen Kommentar mit <code class="bg-slate-100 px-1 rounded">@Name</code> für alle offenen Zahlungen.</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-              <input id="chkIncludeAmountsInReminder" type="checkbox" onchange="renderPaymentSection()" class="rounded text-[#203731]" checked />
-              <span>Beträge (€) anhängen</span>
-            </label>
-            <button id="btnMarkAllPaid" onclick="markAllBuyersPaid()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition">
-              Alle als bezahlt markieren
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2">
-          <textarea id="reminderTextOutput" rows="2" readonly class="flex-1 rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs sm:text-sm text-slate-800 focus:outline-none"></textarea>
-          <button id="btnCopyReminder" onclick="copyTextFromField('reminderTextOutput', 'Zahlungserinnerung kopiert!')" class="px-4 py-2.5 rounded-xl gb-green hover:bg-emerald-900 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>Erinnerung kopieren</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Grouped Buyers Summary (1-Click Paid Check) -->
-        <div id="buyersSummaryColumn" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">Teilnehmer &amp; Bezahlstatus</h3>
-            <span id="buyerCountBadge" class="text-xs font-semibold text-slate-500">0 Käufer</span>
-          </div>
-          <div id="buyersSummaryList" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- Full Numbered Slot List (1 to N) -->
-        <div id="fullSlotListColumn" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm font-bold text-slate-900">Komplette Losliste (1 bis <span id="slotMaxLabel">60</span>)</h3>
-              <select id="slotFilterSelect" onchange="renderSlotsList()" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white">
-                <option value="all">Alle Lose zeigen</option>
-                <option value="taken">Nur vergebene Lose</option>
-                <option value="free">Nur freie Lose</option>
-                <option value="unpaid">Nur unbezahlte Lose</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="btnCopyCleanSlotList" onclick="copyFormattedSlotList()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1">
-                <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                <span>Liste für FB kopieren</span>
-              </button>
-              <button id="btnGoToDrawFromList" onclick="switchTab('draw')" class="px-3 py-1.5 rounded-lg gb-gold text-[#203731] text-xs font-extrabold transition">
-                Zur Verlosung →
-              </button>
-            </div>
-          </div>
-
-          <div id="slotsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[540px] overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: LIVE-VERLOSUNG, WÜRFEL & VIDEO STUDIO -->
-    <!-- ========================================== -->
-    <section id="viewDraw" class="hidden space-y-5">
-
-      <!-- Quick Facebook Status Post Strip (3-4 Admin Check-in Posts) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-            <i data-lucide="send" class="w-3.5 h-3.5 text-[#203731]"></i>
-            <span>Schnell-Posts für Facebook-Kommentare (inkl. sekundengenauer Uhrzeit)</span>
-          </div>
-          <span class="text-[11px] text-slate-500">1 Klick kopiert den aktuellen Status-Post in die Zwischenablage</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          <button id="btnFbPost1" onclick="copyFacebookStatusPost(1)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
-            <div class="text-xs font-bold text-slate-900">1. Razz zu &amp; PayPal-Start</div>
-            <div class="text-[11px] text-slate-500 truncate">„Razz ist geschlossen! Bitte jetzt per PayPal...“</div>
-          </button>
-          <button id="btnFbPost2" onclick="copyFacebookStatusPost(2)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
-            <div class="text-xs font-bold text-slate-900">2. Alles bezahlt — Gehe rein!</div>
-            <div class="text-[11px] text-slate-500 truncate">„Alle Zahlungen da! Ich starte jetzt Live + Video...“</div>
-          </button>
-          <button id="btnFbPost3" onclick="copyFacebookStatusPost(3)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
-            <div class="text-xs font-bold text-slate-900">3. Würfel-Zwischenstand</div>
-            <div class="text-[11px] text-slate-500 truncate">„Würfel zeigen X Runden um HH:MM:SS Uhr...“</div>
-          </button>
-          <button id="btnFbPost4" onclick="copyFacebookStatusPost(4)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
-            <div class="text-xs font-bold text-slate-900">4. Finaler Gewinner-Post</div>
-            <div class="text-[11px] text-slate-500 truncate">„Glückwunsch @Gewinner auf Platz #X! Video anbei...“</div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Main Draw & Video Recording Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- Left Column: Video Recorder + Dice & Shuffle Controls -->
-        <div class="lg:col-span-5 space-y-4">
-
-          <!-- Video Recording Card -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="video" class="w-4 h-4 text-red-600"></i>
-                <span>Beweis-Videoaufzeichnung</span>
-              </h2>
-              <span id="recTimerBadge" class="text-xs font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Bereit</span>
-            </div>
-
-            <!-- Live HD Broadcast Canvas (Recorded automatically via captureStream on Mobile & Desktop!) -->
-            <div class="rounded-xl overflow-hidden border-2 border-slate-800 bg-[#152621] shadow-inner">
-              <canvas id="broadcastCanvas" width="960" height="540" class="w-full h-auto block"></canvas>
-            </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-              <strong>In-App Video (Handy &amp; PC):</strong> Zeichnet den obigen Live-Monitor mit Weltzeituhr, Würfeln, Mischrunden und Gewinnerliste direkt als Videodatei auf – ganz ohne Zusatz-App.
-            </p>
-
-            <div class="flex flex-wrap gap-2">
-              <button id="btnStartCanvasRec" onclick="toggleCanvasRecording()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
-                <span id="btnStartCanvasRecLabel">In-App Video starten</span>
-              </button>
-              <button id="btnStartScreenRec" onclick="startDesktopScreenRecording()" class="px-3 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5" title="Funktioniert in Desktop-Browsern (Chrome/Edge/Vivaldi)">
-                <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
-                <span>Tab aufnehmen (PC)</span>
-              </button>
-            </div>
-
-            <!-- Recorded Video Download & Direct Share Box -->
-            <div id="recordedVideoBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-900">Aufzeichnung fertig!</span>
-                <span id="recordedVideoMeta" class="text-[11px] font-mono-num text-emerald-700"></span>
-              </div>
-              <video id="recordedVideoPreview" controls playsinline class="w-full rounded-lg bg-black max-h-44"></video>
-              <div class="flex flex-wrap gap-2">
-                <a id="btnDownloadVideo" href="#recordedVideoBox" download="packer-razz-draw.webm" class="flex-1 px-3 py-2 rounded-lg gb-green text-white text-xs font-bold text-center hover:bg-emerald-900 transition">
-                  Video speichern
-                </a>
-                <button id="btnShareVideo" onclick="shareRecordedVideo()" class="flex-1 px-3 py-2 rounded-lg gb-gold text-[#203731] text-xs font-extrabold hover:brightness-95 transition">
-                  Direkt auf FB teilen
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dice & Shuffle Controls Card -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-slate-900">1. Würfeln &amp; 2. Liste durchmischen</h2>
-              <button id="btnResetDraw" onclick="resetDrawOnly()" class="text-xs text-slate-500 hover:text-red-600 font-semibold">
-                Auslosung zurücksetzen
-              </button>
-            </div>
-
-            <!-- Draw Pool & Dice Rule Options -->
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div>
-                <label for="selectPoolMode" class="block text-[11px] font-semibold text-slate-600 mb-1">Los-Pool für Mischung</label>
-                <select id="selectPoolMode" onchange="handleDrawRuleChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                  <option value="all">Alle Plätze (1 bis N)</option>
-                  <option value="taken">Nur vergebene Lose</option>
-                </select>
-              </div>
-              <div>
-                <label for="selectMinDice" class="block text-[11px] font-semibold text-slate-600 mb-1">Würfel-Regel (2W6)</label>
-                <select id="selectMinDice" onchange="handleDrawRuleChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                  <option value="2">Standard (2 bis 12 Runden)</option>
-                  <option value="4">Mind. 4 Augen (Auto-Reroll &lt;4)</option>
-                  <option value="5">Mind. 5 Augen (Auto-Reroll &lt;5)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Visual 2 Dice Arena -->
-            <div class="rounded-2xl gb-green p-4 text-white flex items-center justify-between gap-4 shadow-inner">
-              <div class="flex items-center gap-3">
-                <div id="dieBox1" class="dice-box w-14 h-14 rounded-2xl bg-white text-[#203731] font-mono-num font-extrabold text-2xl flex items-center justify-center shadow-md border-2 border-[#FFB612]">
-                  ?
-                </div>
-                <span class="text-lg font-bold text-emerald-300">+</span>
-                <div id="dieBox2" class="dice-box w-14 h-14 rounded-2xl bg-white text-[#203731] font-mono-num font-extrabold text-2xl flex items-center justify-center shadow-md border-2 border-[#FFB612]">
-                  ?
-                </div>
-              </div>
-              <div class="text-right">
-                <div class="text-[11px] uppercase tracking-wider text-emerald-200">Misch-Runden</div>
-                <div id="diceSumDisplay" class="text-3xl font-extrabold font-mono-num text-[#FFB612]">—</div>
-                <div id="diceTimestampDisplay" class="text-[10px] font-mono-num text-emerald-200/80">Noch nicht gewürfelt</div>
-              </div>
-            </div>
-
-            <!-- Action Buttons: Step 1 Roll, Step 2 Shuffle -->
-            <div class="space-y-2">
-              <button id="btnRollDice" onclick="rollTwoDice()" class="w-full py-3 rounded-xl gb-gold hover:brightness-95 text-[#203731] font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
-                <i data-lucide="dices" class="w-4 h-4"></i>
-                <span>Schritt 1: Mit 2 Würfeln würfeln</span>
-              </button>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button id="btnShuffleStep" onclick="runSingleShuffleStep()" class="py-2.5 px-3 rounded-xl border-2 border-[#203731] text-[#203731] hover:bg-emerald-50 font-bold text-xs transition disabled:opacity-40 disabled:cursor-not-allowed">
-                  Einzeln mischen (Nächste)
-                </button>
-                <button id="btnShuffleAuto" onclick="runAutoAllShuffles()" class="py-2.5 px-3 rounded-xl gb-green hover:bg-emerald-900 text-white font-bold text-xs transition disabled:opacity-40 disabled:cursor-not-allowed">
-                  Alle Runden automatisch
-                </button>
-              </div>
-            </div>
-
-            <!-- Audit Log per Shuffle Round -->
-            <div class="border-t border-slate-100 pt-3">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sekundengenaues Runden-Protokoll</div>
-              <div id="drawAuditLog" class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 text-[11px] font-mono-num text-slate-700 max-h-36 overflow-y-auto space-y-1">
-                <div class="text-slate-400">Warte auf Würfelwurf...</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column: Live Ordered List under the Dice + Final Winner Banner -->
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col space-y-4">
-
-          <!-- Winner Highlight Banner (Appears when final round completes) -->
-          <div id="winnerAnnouncementCard" class="hidden rounded-2xl bg-gradient-to-r from-[#203731] to-[#152621] border-2 border-[#FFB612] p-4 text-white shadow-md">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-widest text-[#FFB612]">Offizielles Endergebnis • Gewinner-Platz #<span id="winBannerRank">7</span></div>
-                <div id="winBannerName" class="text-2xl font-extrabold mt-0.5">—</div>
-                <div id="winBannerMeta" class="text-xs text-emerald-200 font-mono-num mt-0.5">Ursprüngliches Los #—</div>
-              </div>
-              <button id="btnCopyWinnerPost" onclick="copyFacebookStatusPost(4)" class="px-4 py-2 rounded-xl gb-gold text-[#203731] text-xs font-extrabold hover:brightness-95 transition">
-                Gewinner-Post kopieren
-              </button>
-            </div>
-          </div>
-
-          <!-- List Header showing current Round X of Y -->
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 id="drawListHeading" class="text-base font-extrabold text-slate-900">Start-Liste (Chronologisch 1 bis 60)</h2>
-              <p id="drawListSubheading" class="text-xs text-slate-500">Gewinner-Position ist vorab festgelegt auf <strong class="text-[#203731]">Platz #7</strong> der finalen Liste.</p>
-            </div>
-            <div class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono-num text-xs font-bold text-slate-800">
-              Runde: <span id="roundProgressBadge" class="text-[#203731]">0 / —</span>
-            </div>
-          </div>
-
-          <!-- Live Shuffled List -->
-          <div id="drawLiveListContainer" class="space-y-1.5 max-h-[640px] overflow-y-auto pr-1"></div>
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal: Neues Razz anlegen -->
-  <div id="newRazzModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Neues Razz starten</h3>
-        <button id="btnCloseNewRazzModal" onclick="closeNewRazzModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <p class="text-xs text-slate-600">Alle bisherigen Los-Zuordnungen und Würfelergebnisse werden für ein frisches Razz geleert.</p>
-      <div class="space-y-3">
-        <div>
-          <label for="modalTitle" class="block text-xs font-semibold text-slate-700 mb-1">Produkt / Box-Name</label>
-          <input id="modalTitle" type="text" value="Packer Treasure Box #15" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label for="modalCount" class="block text-xs font-semibold text-slate-700 mb-1">Lose</label>
-            <input id="modalCount" type="number" min="2" max="500" value="60" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-mono-num" />
-          </div>
-          <div>
-            <label for="modalPrice" class="block text-xs font-semibold text-slate-700 mb-1">€ / Los</label>
-            <input id="modalPrice" type="number" min="0.5" step="0.5" value="5" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-mono-num" />
-          </div>
-          <div>
-            <label for="modalWinnerRank" class="block text-xs font-semibold text-slate-700 mb-1">Gewinner #</label>
-            <input id="modalWinnerRank" type="number" min="1" max="500" value="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-mono-num" />
-          </div>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btnCancelNewRazz" onclick="closeNewRazzModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Abbrechen</button>
-        <button id="btnConfirmNewRazz" onclick="confirmCreateNewRazz()" class="px-4 py-2 rounded-xl gb-green text-white text-xs font-bold hover:bg-emerald-900">Leeres Razz erstellen</button>
-      </div>
+  <div class="grid grid-cols-3 gap-2">
+    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+      <div class="text-[10px] font-bold uppercase text-slate-500">Lose belegt</div>
+      <div id="kpiSlots" class="mono text-base font-extrabold">0 / 60</div>
+      <div id="kpiFree" class="text-[11px] text-slate-500 truncate">60 frei</div>
+    </div>
+    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+      <div class="text-[10px] font-bold uppercase text-slate-500">PayPal</div>
+      <div id="kpiPaid" class="mono text-base font-extrabold text-emerald-700">0 €</div>
+      <div id="kpiOpen" class="text-[11px] text-amber-600 font-semibold truncate">0 offen</div>
+    </div>
+    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+      <div class="text-[10px] font-bold uppercase text-slate-500">Gewinner</div>
+      <div id="kpiWinRank" class="mono text-base font-extrabold text-[#203731]">Platz #7</div>
+      <div id="kpiVol" class="text-[11px] text-slate-500 truncate">300,00 €</div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+  <!-- TAB 1: EINGABE, KI-SCREENSHOTS & SETUP -->
+  <section id="tabSetup" class="space-y-3.5">
+    <div class="card space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold">⚡ Lose schnell eintragen</h2>
+        <button id="btnDemoFill" onclick="fillDemo()" class="text-xs font-bold text-emerald-700 underline">60er Demo füllen</button>
+      </div>
+      <input id="qName" type="text" placeholder="Käufer-Name (oder z. B. „Markus 50-54“)" class="inp font-medium" />
+      <div>
+        <div class="text-[11px] font-semibold text-slate-500 mb-1.5">Nächste freie Lose per 1-Tipp vergeben:</div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button id="btnQ1" onclick="quickAddCount(1)" class="py-2.5 btn-g">+1</button>
+          <button id="btnQ2" onclick="quickAddCount(2)" class="py-2.5 btn-g">+2</button>
+          <button id="btnQ3" onclick="quickAddCount(3)" class="py-2.5 btn-g">+3</button>
+          <button id="btnQ5" onclick="quickAddCount(5)" class="py-2.5 btn-y">+5</button>
+          <button id="btnQ10" onclick="quickAddCount(10)" class="py-2.5 btn-g">+10</button>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <input id="qNums" type="text" placeholder="Wunschnr.: z. B. 50-54 oder 7, 12" class="inp mono flex-1" />
+        <button id="btnAssignNums" onclick="assignExplicit()" class="px-3.5 py-2 rounded-xl border-2 border-[#203731] text-[#203731] font-extrabold text-xs shrink-0">Nr. setzen</button>
+      </div>
+    </div>
 
-  <script>
-    // =========================================================================
-    // STATE & PERSISTENCE (window.pageVault compliant, <64KB JSON)
-    // =========================================================================
-    function createStarterSlots(count) {
-      const demoAssignments = [
-        { from: 1, to: 5, buyer: 'Markus Weber', paid: true },
-        { from: 6, to: 10, buyer: 'Philipp Klein', paid: true },
-        { from: 11, to: 14, buyer: 'Sabine Koch', paid: false },
-        { from: 15, to: 18, buyer: 'Lukas Meyer', paid: false },
-        { from: 19, to: 22, buyer: 'Jan Hoffmann', paid: true },
-        { from: 25, to: 27, buyer: 'Tim Becker', paid: false },
-        { from: 50, to: 54, buyer: 'Philipp Klein', paid: true }
-      ];
-      const slots = [];
-      for (let i = 1; i <= count; i++) {
-        let buyer = '';
-        let paid = false;
-        for (const d of demoAssignments) {
-          if (i >= d.from && i <= d.to) {
-            buyer = d.buyer;
-            paid = d.paid;
-            break;
-          }
-        }
-        slots.push({ id: 'slot-' + i, num: i, buyer: buyer, paid: paid });
-      }
-      return slots;
+    <div class="card space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-extrabold">📸 FB-Screenshots auslesen (KI)</h2>
+          <p class="text-xs text-slate-500">3–6 Kommentar-Screenshots am Handy auswählen.</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">OpenRouter</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="orKey" type="password" oninput="saveOrSettings()" placeholder="OpenRouter Key (sk-or-v1-...)" class="inp mono" />
+        <select id="orModel" onchange="saveOrSettings()" class="inp">
+          <option value="google/gemini-2.5-flash">Gemini 2.5 Flash (Empfohlen)</option>
+          <option value="openai/gpt-4o-mini">GPT-4o mini</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label for="shotInput" class="py-3 px-2 rounded-xl border-2 border-dashed border-emerald-700/50 bg-emerald-50/50 text-[#203731] text-xs font-extrabold text-center cursor-pointer flex items-center justify-center">
+          <span id="shotLbl">1. Bilder wählen</span>
+        </label>
+        <input id="shotInput" type="file" accept="image/*" multiple onchange="onShotsPicked(event)" class="hidden" />
+        <button id="btnRunOcr" onclick="runOcr()" class="py-3 px-2 btn-y">2. KI auswerten</button>
+      </div>
+      <div id="ocrMsg" class="hidden rounded-xl p-2.5 text-xs border"></div>
+    </div>
+
+    <div class="card space-y-3">
+      <h2 class="text-sm font-extrabold">⚙️ Razz-Einstellungen</h2>
+      <div>
+        <label for="cfgTitle" class="lbl">Produkt / Box-Name</label>
+        <input id="cfgTitle" type="text" oninput="onCfgChange()" class="inp" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label for="cfgCount" class="lbl">Lose gesamt</label>
+          <input id="cfgCount" type="number" min="2" max="300" oninput="onCfgChange()" class="inp mono" />
+        </div>
+        <div>
+          <label for="cfgPrice" class="lbl">€ pro Los</label>
+          <input id="cfgPrice" type="number" min="0.5" step="0.5" oninput="onCfgChange()" class="inp mono" />
+        </div>
+        <div>
+          <label for="cfgRank" class="lbl">Gewinner #</label>
+          <input id="cfgRank" type="number" min="1" max="300" oninput="onCfgChange()" class="inp mono font-bold bg-amber-50 border-amber-400" />
+        </div>
+      </div>
+      <div>
+        <label for="cfgPaypal" class="lbl">PayPal-Hinweis (für FB-Posts)</label>
+        <input id="cfgPaypal" type="text" oninput="onCfgChange()" class="inp" placeholder="paypal.me/DeinLink (F&amp;F)" />
+      </div>
+      <label class="flex items-center justify-between pt-1 cursor-pointer">
+        <span class="text-xs font-bold">Bezahl-Haken &amp; @-Erinnerung aktiv</span>
+        <input id="cfgPayTrack" type="checkbox" onchange="onCfgChange()" class="w-5 h-5 accent-[#203731]" checked />
+      </label>
+    </div>
+  </section>
+
+  <!-- TAB 2: LOSLISTE & PAYPAL -->
+  <section id="tabList" class="hidden space-y-3.5">
+    <div id="payRemindCard" class="card space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold">💬 FB @-Zahlungserinnerung</h2>
+        <label class="flex items-center gap-1.5 text-xs text-slate-600">
+          <input id="chkAmt" type="checkbox" onchange="renderListTab()" class="accent-[#203731]" checked />
+          <span>mit €</span>
+        </label>
+      </div>
+      <textarea id="remindTxt" rows="3" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnCopyRemind" onclick="copyField('remindTxt', '@-Erinnerung kopiert!')" class="py-2.5 btn-g">@-Text kopieren</button>
+        <button id="btnAllPaid" onclick="markAllPaid()" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-extrabold">Alle bezahlt ✓</button>
+      </div>
+    </div>
+
+    <div class="card space-y-3">
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button id="subBtnBuyers" onclick="setListMode('buyers')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-[#203731] shadow-sm">Nach Käufer</button>
+        <button id="subBtnSlots" onclick="setListMode('slots')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600">Alle Lose (1–N)</button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <select id="slotFilter" onchange="renderListTab()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white text-xs font-semibold">
+          <option value="all">Alle zeigen</option>
+          <option value="unpaid">Nur unbezahlt</option>
+          <option value="taken">Nur vergeben</option>
+          <option value="free">Nur frei</option>
+        </select>
+        <button id="btnCopyFullList" onclick="copySlotListForFb()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold">📋 Liste für FB kopieren</button>
+      </div>
+      <div id="buyersContainer" class="space-y-2"></div>
+      <div id="slotsContainer" class="hidden space-y-1.5"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE-VERLOSUNG & HOCHFORMAT-VIDEO -->
+  <section id="tabDraw" class="hidden space-y-3.5">
+    <div class="card space-y-2">
+      <div class="text-xs font-extrabold text-slate-700">📢 FB Schnell-Posts (inkl. Uhrzeit kopieren):</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnPost1" onclick="copyFbPost(1)" class="p-2.5 rounded-xl border border-slate-200 text-left"><div class="text-xs font-extrabold">1. Razz zu &amp; PayPal</div><div class="text-[10px] text-slate-500">Zahlungsaufruf</div></button>
+        <button id="btnPost2" onclick="copyFbPost(2)" class="p-2.5 rounded-xl border border-slate-200 text-left"><div class="text-xs font-extrabold">2. Gehe jetzt LIVE</div><div class="text-[10px] text-slate-500">Start + Uhrzeit</div></button>
+        <button id="btnPost3" onclick="copyFbPost(3)" class="p-2.5 rounded-xl border border-slate-200 text-left"><div class="text-xs font-extrabold">3. Würfel-Anzahl</div><div class="text-[10px] text-slate-500">Runden posten</div></button>
+        <button id="btnPost4" onclick="copyFbPost(4)" class="p-2.5 rounded-xl border border-slate-200 text-left"><div class="text-xs font-extrabold">4. Gewinner-Post</div><div class="text-[10px] text-slate-500">Ergebnis + @Name</div></button>
+      </div>
+    </div>
+
+    <div class="card space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold">🎲 Würfeln, Mischen &amp; Video</h2>
+        <button id="btnResetDraw" onclick="resetDraw()" class="text-xs font-bold text-red-600">Reset</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="poolMode" onchange="onDrawRuleChange()" class="rounded-xl border border-slate-300 px-2 py-2 bg-white text-xs font-semibold">
+          <option value="all">Pool: Alle Lose (1–N)</option>
+          <option value="taken">Pool: Nur vergebene</option>
+        </select>
+        <select id="minDice" onchange="onDrawRuleChange()" class="rounded-xl border border-slate-300 px-2 py-2 bg-white text-xs font-semibold">
+          <option value="2">2W6 Standard (2–12)</option>
+          <option value="4">Mind. 4 Augen</option>
+          <option value="5">Mind. 5 Augen</option>
+        </select>
+      </div>
+
+      <button id="btnRecToggle" onclick="toggleVideoRec()" class="w-full py-3 rounded-xl bg-red-600 text-white font-black text-xs flex items-center justify-center gap-2">
+        <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+        <span id="recBtnTxt">Beweisvideo starten (Hochformat)</span>
+      </button>
+
+      <div id="vidDoneBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-emerald-950">
+          <span>✅ Beweisvideo fertig</span>
+          <span id="vidMeta" class="mono text-[11px] text-emerald-700"></span>
+        </div>
+        <video id="vidPreview" controls playsinline class="w-full rounded-lg bg-black max-h-56"></video>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnShareVid" onclick="shareVideoFile()" class="py-2.5 btn-y">📲 Direkt teilen (FB)</button>
+          <a id="btnDlVid" href="#vidDoneBox" download="razz-video.webm" class="py-2.5 btn-g text-center block">⬇️ Video speichern</a>
+        </div>
+      </div>
+
+      <div class="gb-green rounded-2xl p-3.5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="dBox1" class="w-12 h-12 rounded-xl bg-white text-[#203731] mono font-black text-2xl flex items-center justify-center border-2 border-[#FFB612]">?</div>
+          <span class="font-bold text-emerald-300">+</span>
+          <div id="dBox2" class="w-12 h-12 rounded-xl bg-white text-[#203731] mono font-black text-2xl flex items-center justify-center border-2 border-[#FFB612]">?</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase text-emerald-200 font-bold">Misch-Runden</div>
+          <div id="dSumTxt" class="mono text-2xl font-black text-[#FFB612]">—</div>
+          <div id="dTimeTxt" class="mono text-[10px] text-emerald-200">Bereit</div>
+        </div>
+      </div>
+
+      <button id="btnRoll" onclick="rollDice()" class="w-full py-3 btn-y text-sm">1. Jetzt mit 2 Würfeln würfeln</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnStepMix" onclick="stepMix()" class="py-2.5 rounded-xl border-2 border-[#203731] text-[#203731] font-extrabold text-xs disabled:opacity-40">2a. Einzeln mischen</button>
+        <button id="btnAutoMix" onclick="autoMix()" class="py-2.5 btn-g disabled:opacity-40">2b. Alle automatisch</button>
+      </div>
+    </div>
+
+    <div id="winBanner" class="hidden rounded-2xl gb-dark border-2 border-[#FFB612] p-4 text-white space-y-2">
+      <div class="text-[11px] font-black uppercase text-[#FFB612]">🏆 Offizieller Gewinner • Platz #<span id="winPosLbl">7</span></div>
+      <div id="winNameLbl" class="text-xl font-black">—</div>
+      <div id="winMetaLbl" class="mono text-xs text-emerald-200">—</div>
+      <button id="btnWinCopy" onclick="copyFbPost(4)" class="w-full py-2.5 btn-y">Gewinner-Kommentar kopieren</button>
+    </div>
+
+    <div class="card space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold">📹 Live-Beweismonitor (im Video)</span>
+        <span id="roundBadge" class="mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-[#203731]">Runde 0 / —</span>
+      </div>
+      <div class="rounded-xl overflow-hidden border-2 border-slate-800 bg-[#13231f] max-w-[340px] mx-auto">
+        <canvas id="razzCanvas" width="540" height="860" class="w-full h-auto block"></canvas>
+      </div>
+    </div>
+
+    <div class="card space-y-2.5">
+      <h3 id="liveListTitle" class="text-xs font-extrabold uppercase text-slate-600">Komplette Liste</h3>
+      <div id="drawListBox" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
+      <div id="auditBox" class="mono text-[11px] bg-slate-50 rounded-xl p-2.5 border border-slate-200 space-y-1 max-h-36 overflow-y-auto text-slate-700"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+  <div class="max-w-xl mx-auto grid grid-cols-3">
+    <button id="navSetup" onclick="goTab('setup')" class="py-2.5 flex flex-col items-center text-xs font-extrabold text-[#203731] border-t-2 border-[#203731]"><span>1. Eingabe</span><span class="text-[10px] font-normal text-slate-500">Setup &amp; KI</span></button>
+    <button id="navList" onclick="goTab('list')" class="py-2.5 flex flex-col items-center text-xs font-bold text-slate-500 border-t-2 border-transparent"><span>2. Losliste</span><span id="navSubSlots" class="text-[10px] mono text-emerald-700">0/60</span></button>
+    <button id="navDraw" onclick="goTab('draw')" class="py-2.5 flex flex-col items-center text-xs font-bold text-slate-500 border-t-2 border-transparent"><span>3. Verlosung</span><span id="navSubRec" class="text-[10px] text-slate-400">Würfel &amp; Video</span></button>
+  </div>
+</nav>
+
+<div id="menuModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-3">
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3.5 shadow-xl">
+    <div class="flex items-center justify-between border-b pb-2">
+      <h3 class="text-sm font-extrabold">Razz verwalten &amp; Backup</h3>
+      <button id="btnCloseMenu" onclick="toggleModal('menuModal', false)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+    </div>
+    <div class="space-y-2">
+      <div class="text-xs font-bold text-slate-700">Neues leeres Razz starten:</div>
+      <input id="newTitle" type="text" value="Packer Treasure Box #15" class="inp" />
+      <div class="grid grid-cols-3 gap-2">
+        <input id="newCount" type="number" value="60" min="2" max="300" class="inp mono" />
+        <input id="newPrice" type="number" value="5" step="0.5" class="inp mono" />
+        <input id="newRank" type="number" value="7" min="1" max="300" class="inp mono" />
+      </div>
+      <button id="btnCreateNew" onclick="createNewRazz()" class="w-full py-2.5 rounded-xl bg-red-600 text-white text-xs font-extrabold">Liste leeren &amp; neu starten</button>
+    </div>
+    <div class="border-t pt-3 grid grid-cols-2 gap-2">
+      <button id="btnJsonOut" onclick="exportJson()" class="py-2.5 btn-g">⬇️ Backup speichern</button>
+      <label for="jsonIn" class="py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold text-center cursor-pointer">⬆️ Backup laden</label>
+      <input id="jsonIn" type="file" accept=".json,application/json" onchange="importJson(event)" class="hidden" />
+    </div>
+  </div>
+</div>
+
+<div id="toastBox" class="fixed top-16 inset-x-4 z-50 pointer-events-none flex flex-col items-center gap-1.5"></div>
+
+<script>
+const LS_KEY = 'packer_razz_v2', LS_OR = 'packer_razz_orkey';
+const $ = id => document.getElementById(id);
+
+function seedSlots(n) {
+  const demo = [[1,5,'Markus Weber',true],[6,10,'Philipp Klein',true],[11,14,'Sabine Koch',false],[15,18,'Lukas Meyer',false],[19,22,'Jan Hoffmann',true],[25,27,'Tim Becker',false],[50,54,'Philipp Klein',true]];
+  const a = [];
+  for (let i = 1; i <= n; i++) {
+    let b = '', p = false;
+    for (const d of demo) if (i >= d[0] && i <= d[1]) { b = d[2]; p = d[3]; break; }
+    a.push({ id: 's' + i, num: i, buyer: b, paid: p });
+  }
+  return a;
+}
+
+const DEF = {
+  schemaVersion: 2, tab: 'setup', listMode: 'buyers', tz: 'Europe/Berlin', orModel: 'google/gemini-2.5-flash',
+  cfg: { title: 'Packer Treasure Box #14 – Mini-Helm', count: 60, price: 5, rank: 7, paypal: 'paypal.me/PackerTreasureBox (F&F)', payTrack: true, pool: 'all', minDice: 2 },
+  slots: seedSlots(60),
+  draw: { d1: null, d2: null, target: 0, round: 0, rolledAt: '', doneAt: '', order: [], logs: [] }
+};
+
+let state = JSON.parse(JSON.stringify(DEF));
+let pickedFiles = [], mixTimer = null, rolling = false;
+let rec = null, recStream = null, recChunks = [], recBlob = null, recUrl = '';
+
+function migrate(raw) {
+  if (!raw || typeof raw !== 'object') return JSON.parse(JSON.stringify(DEF));
+  const s = JSON.parse(JSON.stringify(DEF));
+  ['tab','listMode','tz','orModel'].forEach(k => { if (raw[k]) s[k] = raw[k]; });
+  if (raw.cfg) Object.assign(s.cfg, raw.cfg);
+  const cnt = Math.max(2, Math.min(300, parseInt(s.cfg.count, 10) || 60));
+  s.cfg.count = cnt;
+  if (Array.isArray(raw.slots)) {
+    const m = {}; raw.slots.forEach(x => { if (x && x.num) m[x.num] = x; });
+    s.slots = [];
+    for (let i = 1; i <= cnt; i++) s.slots.push({ id: 's' + i, num: i, buyer: m[i] && m[i].buyer ? String(m[i].buyer) : '', paid: Boolean(m[i] && m[i].paid) });
+  }
+  if (raw.draw) Object.assign(s.draw, raw.draw);
+  syncOrder(s);
+  return s;
+}
+
+function poolNums(st) {
+  const s = st || state;
+  if (s.cfg.pool === 'taken') {
+    const t = s.slots.filter(x => x.buyer.trim() !== '').map(x => x.num);
+    return t.length ? t : s.slots.map(x => x.num);
+  }
+  return s.slots.map(x => x.num);
+}
+
+function syncOrder(st) {
+  const s = st || state, p = poolNums(s);
+  if (!Array.isArray(s.draw.order) || s.draw.order.length !== p.length) s.draw.order = p.slice();
+}
+
+function saveState() {
+  const p = { schemaVersion: 2, tab: state.tab, listMode: state.listMode, tz: state.tz, orModel: state.orModel, cfg: state.cfg, slots: state.slots, draw: state.draw };
+  try { window.pageVault?.save('app.state', p).catch(() => {}); } catch (e) {}
+  try { window['localStorage'].setItem(LS_KEY, JSON.stringify(p)); } catch (e) {}
+}
+
+function nowStr(tenths) {
+  const d = new Date();
+  try {
+    const base = new Intl.DateTimeFormat('de-DE', { timeZone: state.tz || 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d).replace(',', ' •');
+    return tenths ? base + '.' + Math.floor(d.getMilliseconds() / 100) : base;
+  } catch (e) { return d.toISOString().slice(0, 19).replace('T', ' '); }
+}
+
+const tzShort = () => state.tz === 'UTC' ? 'UTC' : state.tz === 'Asia/Bangkok' ? 'ICT' : 'MEZ';
+const eur = v => (Number(v) || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function toast(msg, err) {
+  const d = document.createElement('div');
+  d.className = (err ? 'bg-red-700' : 'bg-[#203731]') + ' text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg border border-[#FFB612]/50';
+  d.textContent = msg;
+  $('toastBox').appendChild(d);
+  setTimeout(() => d.remove(), 2400);
+}
+
+function copyTxt(txt, ok) {
+  if (!txt) return;
+  const fb = () => {
+    const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); toast(ok || 'Kopiert!'); } catch (e) { toast('Kopieren fehlgeschlagen', true); }
+    t.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast(ok || 'Kopiert!')).catch(fb);
+  else fb();
+}
+
+const copyField = (id, msg) => copyTxt($(id).value, msg);
+const toggleModal = (id, on) => $(id).classList.toggle('hidden', !on);
+function goTab(t) { state.tab = t; renderAll(); saveState(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function setTz(v) { state.tz = v; tickClock(); saveState(); }
+function setListMode(m) { state.listMode = m; renderListTab(); saveState(); }
+
+function parseRanges(str, max) {
+  const out = [], seen = new Set(), rg = /(\d{1,3})\s*(?:-|–|—|bis)\s*(\d{1,3})/gi;
+  let rest = str, m;
+  while ((m = rg.exec(str)) !== null) {
+    for (let n = Math.min(+m[1], +m[2]); n <= Math.max(+m[1], +m[2]); n++) if (n >= 1 && n <= max && !seen.has(n)) { seen.add(n); out.push(n); }
+    rest = rest.replace(m[0], ' ');
+  }
+  (rest.match(/\b\d{1,3}\b/g) || []).forEach(x => { const n = +x; if (n >= 1 && n <= max && !seen.has(n)) { seen.add(n); out.push(n); } });
+  return out;
+}
+
+function compactNums(nums) {
+  if (!nums.length) return '';
+  const s = nums.slice().sort((a, b) => a - b), res = [];
+  let a = s[0], p = s[0];
+  for (let i = 1; i < s.length; i++) {
+    if (s[i] === p + 1) p = s[i];
+    else { res.push(a === p ? '' + a : a + '–' + p); a = p = s[i]; }
+  }
+  res.push(a === p ? '' + a : a + '–' + p);
+  return res.join(', ');
+}
+
+function allocate(rawName, nums, cnt) {
+  const name = rawName.trim().replace(/^@+/, '');
+  if (!name) return { ok: [], taken: [] };
+  const ok = [], taken = [];
+  nums.forEach(n => {
+    const sl = state.slots.find(x => x.num === n);
+    if (!sl) return;
+    if (!sl.buyer || sl.buyer.toLowerCase() === name.toLowerCase()) { sl.buyer = name; ok.push(n); } else taken.push(n);
+  });
+  for (let i = 0, rem = cnt; i < state.slots.length && rem > 0; i++) {
+    if (!state.slots[i].buyer) { state.slots[i].buyer = name; ok.push(state.slots[i].num); rem--; }
+  }
+  return { ok, taken };
+}
+
+function quickAddCount(cnt) {
+  const raw = $('qName').value.trim();
+  if (!raw) { toast('Bitte erst Käufer-Name eingeben!', true); $('qName').focus(); return; }
+  const r = allocate(raw, [], cnt);
+  if (!r.ok.length) { toast('Keine freien Lose übrig!', true); return; }
+  resetDrawInt(); renderAll(); saveState();
+  toast(raw + ': Lose ' + compactNums(r.ok) + ' vergeben!');
+}
+
+function assignExplicit() {
+  let name = $('qName').value.trim(), spec = $('qNums').value.trim();
+  if (name && !spec) {
+    const m = name.match(/^([A-Za-zÄÖÜäöüß .'-]+?)\s+(\d.*)$/);
+    if (m) { name = m[1].trim(); spec = m[2].trim(); }
+  }
+  if (!name || !spec) { toast('Name und Wunschnummern (z. B. 50-54) eingeben!', true); return; }
+  const nums = parseRanges(spec, state.cfg.count);
+  if (!nums.length) { toast('Keine gültigen Nummern erkannt.', true); return; }
+  const r = allocate(name, nums, 0);
+  if (r.ok.length) {
+    $('qNums').value = ''; resetDrawInt(); renderAll(); saveState();
+    toast(name + ': Nr. ' + compactNums(r.ok) + (r.taken.length ? ' (Belegt: ' + r.taken.join(',') + ')' : ''));
+  } else toast('Nr. ' + r.taken.join(', ') + ' bereits belegt!', true);
+}
+
+function saveOrSettings() {
+  const k = $('orKey').value.trim();
+  state.orModel = $('orModel').value;
+  try { if (k) window['localStorage'].setItem(LS_OR, k); } catch (e) {}
+  saveState();
+}
+
+function onShotsPicked(ev) {
+  pickedFiles = Array.from(ev.target.files || []);
+  $('shotLbl').textContent = pickedFiles.length ? pickedFiles.length + ' Bild(er) bereit' : '1. Bilder wählen';
+}
+
+const toDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error('Lesefehler')); r.readAsDataURL(f); });
+
+async function runOcr() {
+  const msg = $('ocrMsg'), key = $('orKey').value.trim();
+  if (!key || !pickedFiles.length) {
+    msg.className = 'rounded-xl p-2.5 text-xs border bg-amber-50 border-amber-300 text-amber-900';
+    msg.textContent = !key ? 'Bitte OpenRouter API-Key eintragen.' : 'Bitte erst links Screenshots auswählen.';
+    msg.classList.remove('hidden'); return;
+  }
+  msg.className = 'rounded-xl p-2.5 text-xs border bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold';
+  msg.textContent = 'KI wertet ' + pickedFiles.length + ' Bild(er) aus...';
+  msg.classList.remove('hidden');
+  try {
+    const parts = [{ type: 'text', text: 'Lies alle Facebook-Kommentare für dieses Razz (1 bis ' + state.cfg.count + ' Lose) chronologisch aus. Antworte NUR mit JSON: {"entries":[{"buyer":"Vorname Nachname","nums":[50,51],"count":0}]}. Bei festen Nummern/Bereichen nums füllen; bei reiner Anzahl (z.B. "nehme 5 Lose") nums:[] und count:5.' }];
+    for (let i = 0; i < Math.min(6, pickedFiles.length); i++) parts.push({ type: 'image_url', image_url: { url: await toDataUrl(pickedFiles[i]) } });
+    const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: state.orModel || 'google/gemini-2.5-flash', messages: [{ role: 'user', content: parts }], temperature: 0.1 })
+    }).catch(e => { throw new Error('Netzwerk: ' + e.message); });
+    if (!resp.ok) throw new Error('OpenRouter HTTP ' + resp.status);
+    const data = await resp.json();
+    const raw = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+    const jm = raw.match(/\{[\s\S]*\}/);
+    if (!jm) throw new Error('Kein JSON in Antwort');
+    let added = 0;
+    (JSON.parse(jm[0]).entries || []).forEach(e => {
+      const ns = Array.isArray(e.nums) ? e.nums.map(Number).filter(n => n >= 1 && n <= state.cfg.count) : [];
+      added += allocate(String(e.buyer || ''), ns, parseInt(e.count, 10) || 0).ok.length;
+    });
+    resetDrawInt(); renderAll(); saveState();
+    msg.textContent = 'Fertig: ' + added + ' Lose eingetragen!';
+    toast(added + ' Lose importiert!');
+  } catch (err) {
+    msg.className = 'rounded-xl p-2.5 text-xs border bg-red-50 border-red-300 text-red-800';
+    msg.textContent = 'Fehler: ' + (err.message || 'Fehlgeschlagen');
+  }
+}
+
+function onCfgChange() {
+  state.cfg.title = $('cfgTitle').value || 'Packer Treasure Box';
+  const nc = Math.max(2, Math.min(300, parseInt($('cfgCount').value, 10) || 60));
+  state.cfg.price = Math.max(0.5, parseFloat($('cfgPrice').value) || 5);
+  state.cfg.paypal = $('cfgPaypal').value || '';
+  state.cfg.payTrack = $('cfgPayTrack').checked;
+  if (nc !== state.slots.length) {
+    while (state.slots.length < nc) state.slots.push({ id: 's' + (state.slots.length + 1), num: state.slots.length + 1, buyer: '', paid: false });
+    if (state.slots.length > nc) state.slots = state.slots.slice(0, nc);
+    state.cfg.count = nc; resetDrawInt();
+  }
+  state.cfg.rank = Math.max(1, Math.min(poolNums().length, parseInt($('cfgRank').value, 10) || 1));
+  renderAll(); saveState();
+}
+
+function fillDemo() {
+  const p = ['Markus Weber','Philipp Klein','Sabine Koch','Lukas Meyer','Jan Hoffmann','Tim Becker','Daniel Schäfer','Patrick Braun','Christian Wolf','Julia Neumann','Stefan Zimmermann','Tobias Krüger'];
+  state.slots.forEach((s, i) => { s.buyer = p[Math.floor(i / 5) % p.length]; s.paid = (i % 15 < 10); });
+  resetDrawInt(); renderAll(); saveState();
+  toast('Alle ' + state.cfg.count + ' Lose mit Demo gefüllt!');
+}
+
+function createNewRazz() {
+  const c = Math.max(2, Math.min(300, parseInt($('newCount').value, 10) || 60));
+  state.cfg.title = $('newTitle').value.trim() || 'Packer Treasure Box';
+  state.cfg.count = c;
+  state.cfg.price = Math.max(0.5, parseFloat($('newPrice').value) || 5);
+  state.cfg.rank = Math.max(1, Math.min(c, parseInt($('newRank').value, 10) || 1));
+  state.slots = [];
+  for (let i = 1; i <= c; i++) state.slots.push({ id: 's' + i, num: i, buyer: '', paid: false });
+  resetDrawInt(); syncInputs(); toggleModal('menuModal', false); renderAll(); saveState();
+  toast('Neues Razz angelegt!');
+}
+
+function groupedBuyers() {
+  const m = new Map();
+  state.slots.forEach(s => {
+    const b = s.buyer.trim(); if (!b) return;
+    const k = b.toLowerCase(); if (!m.has(k)) m.set(k, { name: b, nums: [], p: 0 });
+    const o = m.get(k); o.nums.push(s.num); if (s.paid) o.p++;
+  });
+  return Array.from(m.values()).map(x => ({ name: x.name, nums: x.nums, count: x.nums.length, sum: x.nums.length * state.cfg.price, paid: x.p === x.nums.length }));
+}
+
+function toggleBuyerPay(enc) {
+  const k = decodeURIComponent(enc).toLowerCase(), l = state.slots.filter(s => s.buyer.trim().toLowerCase() === k);
+  const nxt = !l.every(s => s.paid); l.forEach(s => { s.paid = nxt; });
+  renderAll(); saveState();
+}
+function toggleSlotPay(n) { const s = state.slots.find(x => x.num === n); if (s && s.buyer) { s.paid = !s.paid; renderAll(); saveState(); } }
+function markAllPaid() { state.slots.forEach(s => { if (s.buyer.trim()) s.paid = true; }); renderAll(); saveState(); toast('Alle als bezahlt markiert!'); }
+function editSlot(n, v) { const s = state.slots.find(x => x.num === n); if (s) { s.buyer = v.trim(); if (!s.buyer) s.paid = false; resetDrawInt(); renderKpis(); saveState(); } }
+function clearSlot(n) { const s = state.slots.find(x => x.num === n); if (s) { s.buyer = ''; s.paid = false; resetDrawInt(); renderAll(); saveState(); } }
+
+function copySlotListForFb() {
+  const l = ['🏈 ' + state.cfg.title, '💰 ' + state.cfg.count + ' Lose à ' + eur(state.cfg.price) + ' | Gewinner: Platz #' + state.cfg.rank, ''];
+  state.slots.forEach(s => l.push(String(s.num).padStart(2, '0') + '. ' + (s.buyer || '— frei —') + (state.cfg.payTrack && s.buyer ? (s.paid ? ' ✅' : ' ⏳') : '')));
+  copyTxt(l.join('\n'), 'Losliste kopiert!');
+}
+
+const randInt = max => { const a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] % max; };
+function shuffle(arr) { const c = arr.slice(); for (let i = c.length - 1; i > 0; i--) { const j = randInt(i + 1), t = c[i]; c[i] = c[j]; c[j] = t; } return c; }
+function resetDrawInt() { if (mixTimer) { clearInterval(mixTimer); mixTimer = null; } state.draw = { d1: null, d2: null, target: 0, round: 0, rolledAt: '', doneAt: '', order: poolNums(), logs: [] }; }
+function resetDraw() { resetDrawInt(); renderAll(); saveState(); toast('Auslosung zurückgesetzt.'); }
+
+function onDrawRuleChange() {
+  state.cfg.pool = $('poolMode').value;
+  state.cfg.minDice = parseInt($('minDice').value, 10) || 2;
+  if (state.cfg.rank > poolNums().length) state.cfg.rank = Math.max(1, poolNums().length);
+  resetDrawInt(); renderAll(); saveState();
+}
+
+function rollDice() {
+  if (rolling) return;
+  if (state.draw.target > 0 && state.draw.round > 0) { toast('Läuft bereits – oben rechts auf Reset tippen.', true); return; }
+  if (poolNums().length < 2) { toast('Mindestens 2 Lose nötig!', true); return; }
+  rolling = true;
+  $('dBox1').classList.add('rolling'); $('dBox2').classList.add('rolling');
+  let t = 0;
+  const iv = setInterval(() => {
+    $('dBox1').textContent = '' + (randInt(6) + 1); $('dBox2').textContent = '' + (randInt(6) + 1);
+    if (++t >= 10) {
+      clearInterval(iv); $('dBox1').classList.remove('rolling'); $('dBox2').classList.remove('rolling');
+      let d1 = 1, d2 = 1, tr = 0;
+      do { d1 = randInt(6) + 1; d2 = randInt(6) + 1; tr++; } while (d1 + d2 < state.cfg.minDice && tr < 30);
+      const sum = d1 + d2, ts = nowStr(false) + ' ' + tzShort();
+      state.draw = { d1, d2, target: sum, round: 0, rolledAt: ts, doneAt: '', order: poolNums(), logs: ['[' + ts + '] Würfel: ' + d1 + ' + ' + d2 + ' = ' + sum + ' Runden'] };
+      rolling = false; renderAll(); saveState();
     }
-
-    const DEFAULT_STATE = {
-      schemaVersion: 1,
-      activeTab: 'setup',
-      timezone: 'Europe/Berlin',
-      openRouterModel: 'google/gemini-2.5-flash',
-      config: {
-        title: 'Packer Treasure Box #14 – Signierter Mini-Helm & Jersey',
-        slotCount: 60,
-        slotPrice: 5,
-        winnerRank: 7,
-        paypalInfo: 'paypal.me/PackerTreasureBox (Freunde & Familie, ohne Verwendungszweck)',
-        paymentTracking: true,
-        poolMode: 'all',
-        minDiceSum: 2
-      },
-      slots: createStarterSlots(60),
-      draw: {
-        die1: null,
-        die2: null,
-        targetRounds: 0,
-        currentRound: 0,
-        diceRolledAt: '',
-        completedAt: '',
-        order: [],
-        logs: []
-      }
-    };
-
-    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let selectedScreenshots = [];
-    let openRouterApiKeyMemory = '';
-    let autoShuffleTimer = null;
-    let isRollingDice = false;
-
-    // Video Recording runtime variables (never persisted to pageVault)
-    let activeMediaRecorder = null;
-    let activeMediaStream = null;
-    let recordedChunks = [];
-    let recordedBlob = null;
-    let recordedBlobUrl = '';
-    let recordingStartTime = 0;
-    let recordingMode = ''; // 'canvas' or 'screen'
-
-    function migrateState(raw) {
-      if (!raw || typeof raw !== 'object') {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
-      const next = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      if (raw.activeTab) next.activeTab = raw.activeTab;
-      if (raw.timezone) next.timezone = raw.timezone;
-      if (raw.openRouterModel) next.openRouterModel = raw.openRouterModel;
-      if (raw.config && typeof raw.config === 'object') {
-        next.config = Object.assign({}, next.config, raw.config);
-      }
-      const count = Math.max(2, Math.min(500, parseInt(next.config.slotCount, 10) || 60));
-      next.config.slotCount = count;
-      if (Array.isArray(raw.slots) && raw.slots.length > 0) {
-        const byNum = {};
-        raw.slots.forEach(s => {
-          if (s && typeof s.num === 'number') byNum[s.num] = s;
-        });
-        next.slots = [];
-        for (let i = 1; i <= count; i++) {
-          const existing = byNum[i];
-          next.slots.push({
-            id: 'slot-' + i,
-            num: i,
-            buyer: existing && typeof existing.buyer === 'string' ? existing.buyer : '',
-            paid: Boolean(existing && existing.paid)
-          });
-        }
-      }
-      if (raw.draw && typeof raw.draw === 'object') {
-        next.draw = Object.assign({}, next.draw, raw.draw);
-        if (!Array.isArray(next.draw.order)) next.draw.order = [];
-        if (!Array.isArray(next.draw.logs)) next.draw.logs = [];
-      }
-      ensureDrawOrderInitialized(next);
-      return next;
-    }
-
-    function ensureDrawOrderInitialized(targetState) {
-      const s = targetState || state;
-      const validNums = getEligibleSlotNumbers(s);
-      if (!Array.isArray(s.draw.order) || s.draw.order.length !== validNums.length) {
-        s.draw.order = validNums.slice();
-      }
-    }
-
-    function getEligibleSlotNumbers(targetState) {
-      const s = targetState || state;
-      if (s.config.poolMode === 'taken') {
-        const taken = s.slots.filter(sl => sl.buyer.trim() !== '').map(sl => sl.num);
-        return taken.length > 0 ? taken : s.slots.map(sl => sl.num);
-      }
-      return s.slots.map(sl => sl.num);
-    }
-
-    function persistUserAction() {
-      const cleanCopy = {
-        schemaVersion: 1,
-        activeTab: state.activeTab,
-        timezone: state.timezone,
-        openRouterModel: state.openRouterModel,
-        config: state.config,
-        slots: state.slots,
-        draw: state.draw
-      };
-      try {
-        window.pageVault?.save('app.state', cleanCopy).catch(() => {});
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // WORLD CLOCK & FORMATTING HELPERS
-    // =========================================================================
-    function formatNow(includeTenths) {
-      const now = new Date();
-      try {
-        const fmt = new Intl.DateTimeFormat('de-DE', {
-          timeZone: state.timezone || 'Europe/Berlin',
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        });
-        const base = fmt.format(now).replace(',', ' •');
-        if (includeTenths) {
-          const tenths = Math.floor(now.getMilliseconds() / 100);
-          return base + '.' + tenths;
-        }
-        return base;
-      } catch (e) {
-        return now.toISOString().replace('T', ' ').slice(0, 19);
-      }
-    }
-
-    function getTimezoneShortLabel() {
-      if (state.timezone === 'UTC') return 'UTC';
-      if (state.timezone === 'Asia/Bangkok') return 'ICT';
-      return 'MEZ/MESZ';
-    }
-
-    function formatEuro(val) {
-      const num = Number(val) || 0;
-      return num.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    }
-
-    function showToast(msg, tone) {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const el = document.createElement('div');
-      const bg = tone === 'error' ? 'bg-red-700' : tone === 'warn' ? 'bg-amber-600' : 'bg-[#203731]';
-      el.className = bg + ' text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg border border-white/15 transition-opacity duration-300';
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 320);
-      }, 2800);
-    }
-
-    function copyToClipboard(text, successMsg) {
-      if (!text) {
-        showToast('Kein Text zum Kopieren vorhanden.', 'warn');
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(successMsg || 'In die Zwischenablage kopiert!');
-        }).catch(() => fallbackExecCopy(text, successMsg));
-      } else {
-        fallbackExecCopy(text, successMsg);
-      }
-    }
-
-    function fallbackExecCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg || 'In die Zwischenablage kopiert!');
-      } catch (err) {
-        showToast('Kopieren fehlgeschlagen – bitte manuell markieren.', 'error');
-      }
-      ta.remove();
-    }
-
-    function copyTextFromField(fieldId, msg) {
-      const el = document.getElementById(fieldId);
-      if (el) copyToClipboard(el.value, msg);
-    }
-
-    // =========================================================================
-    // NAVIGATION & CONFIG HANDLERS
-    // =========================================================================
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      renderTabs();
-      renderAll();
-      persistUserAction();
-    }
-
-    function handleTimezoneChange(tz) {
-      state.timezone = tz;
-      updateLiveClockDOM();
-      persistUserAction();
-    }
-
-    function updateConfigFromInputs() {
-      const titleEl = document.getElementById('inputRazzTitle');
-      const countEl = document.getElementById('inputSlotCount');
-      const priceEl = document.getElementById('inputSlotPrice');
-      const rankEl = document.getElementById('inputWinnerRank');
-      const ppEl = document.getElementById('inputPaypalInfo');
-
-      state.config.title = titleEl.value || 'Packer Treasure Box Razz';
-      const newCount = Math.max(2, Math.min(500, parseInt(countEl.value, 10) || 60));
-      const newPrice = Math.max(0.1, parseFloat(priceEl.value) || 5);
-      const maxValidRank = state.config.poolMode === 'taken'
-        ? Math.max(1, getEligibleSlotNumbers().length)
-        : newCount;
-      const newRank = Math.max(1, Math.min(maxValidRank, parseInt(rankEl.value, 10) || 1));
-
-      state.config.slotPrice = newPrice;
-      state.config.winnerRank = newRank;
-      state.config.paypalInfo = ppEl.value || '';
-
-      if (newCount !== state.slots.length) {
-        if (newCount > state.slots.length) {
-          for (let i = state.slots.length + 1; i <= newCount; i++) {
-            state.slots.push({ id: 'slot-' + i, num: i, buyer: '', paid: false });
-          }
-        } else {
-          state.slots = state.slots.slice(0, newCount);
-        }
-        state.config.slotCount = newCount;
-        resetDrawStateInternal();
-      }
-
-      renderKPIs();
-      renderPaymentSection();
-      renderSlotsList();
-      renderDrawView();
-      persistUserAction();
-    }
-
-    function togglePaymentTrackingChange(checked) {
-      state.config.paymentTracking = Boolean(checked);
-      renderAll();
-      persistUserAction();
-    }
-
-    function openNewRazzModal() {
-      document.getElementById('newRazzModal').classList.remove('hidden');
-    }
-
-    function closeNewRazzModal() {
-      document.getElementById('newRazzModal').classList.add('hidden');
-    }
-
-    function confirmCreateNewRazz() {
-      const title = document.getElementById('modalTitle').value.trim() || 'Packer Treasure Box';
-      const count = Math.max(2, Math.min(500, parseInt(document.getElementById('modalCount').value, 10) || 60));
-      const price = Math.max(0.5, parseFloat(document.getElementById('modalPrice').value) || 5);
-      const rank = Math.max(1, Math.min(count, parseInt(document.getElementById('modalWinnerRank').value, 10) || 1));
-
-      state.config.title = title;
-      state.config.slotCount = count;
-      state.config.slotPrice = price;
-      state.config.winnerRank = rank;
-      state.slots = [];
-      for (let i = 1; i <= count; i++) {
-        state.slots.push({ id: 'slot-' + i, num: i, buyer: '', paid: false });
-      }
-      resetDrawStateInternal();
-      closeNewRazzModal();
-      syncConfigInputs();
-      renderAll();
-      persistUserAction();
-      showToast('Neues leeres Razz angelegt (' + count + ' Lose).');
-    }
-
-    function fillFullDemoRazz() {
-      const names = [
-        'Markus Weber', 'Philipp Klein', 'Sabine Koch', 'Lukas Meyer',
-        'Jan Hoffmann', 'Tim Becker', 'Daniel Schäfer', 'Patrick Braun',
-        'Christian Wolf', 'Julia Neumann', 'Stefan Zimmermann', 'Tobias Krüger'
-      ];
-      state.slots.forEach((sl, idx) => {
-        const person = names[Math.floor(idx / 5) % names.length];
-        sl.buyer = person;
-        sl.paid = (idx % 15 !== 10 && idx % 15 !== 11 && idx % 15 !== 12);
-      });
-      resetDrawStateInternal();
-      renderAll();
-      persistUserAction();
-      showToast('Alle ' + state.config.slotCount + ' Lose mit Demo-Teilnehmern gefüllt!');
-    }
-
-    // =========================================================================
-    // SLOT ASSIGNMENT & SMART FACEBOOK COMMENT PARSER
-    // =========================================================================
-    function parseSlotSpecification(specStr, maxSlot) {
-      const clean = specStr.trim();
-      if (!clean) return { mode: 'none', nums: [], count: 0 };
-
-      // Check if it's purely a single integer without range markers:
-      // Careful: "5" in manual box could mean quantity 5 OR slot #5.
-      // Convention: "#5" or "Nr 5" = explicit slot 5; "50-54" or "12, 14" = explicit slots; plain single number <= 15 when free slots exist -> if prefixed with # it's slot, else let's check!
-      if (/^#\d+$/.test(clean) || /^nr\.?\s*\d+$/i.test(clean)) {
-        const n = parseInt(clean.replace(/\D/g, ''), 10);
-        return (n >= 1 && n <= maxSlot) ? { mode: 'explicit', nums: [n], count: 0 } : { mode: 'none', nums: [], count: 0 };
-      }
-
-      if (clean.includes('-') || clean.includes(',') || clean.includes('&') || clean.includes('+') || /\d+\s+und\s+\d+/i.test(clean)) {
-        const nums = extractExplicitNumbersAndRanges(clean, maxSlot);
-        return { mode: 'explicit', nums: nums, count: 0 };
-      }
-
-      const singleInt = parseInt(clean, 10);
-      if (!isNaN(singleInt) && String(singleInt) === clean) {
-        return { mode: 'count', nums: [], count: singleInt };
-      }
-
-      const nums = extractExplicitNumbersAndRanges(clean, maxSlot);
-      if (nums.length > 0) return { mode: 'explicit', nums: nums, count: 0 };
-      return { mode: 'none', nums: [], count: 0 };
-    }
-
-    function extractExplicitNumbersAndRanges(text, maxSlot) {
-      const result = [];
-      const seen = new Set();
-      const rangeRegex = /(\d{1,3})\s*(?:-|–|—|bis)\s*(\d{1,3})/gi;
-      let working = text;
-      let match;
-      while ((match = rangeRegex.exec(text)) !== null) {
-        const a = parseInt(match[1], 10);
-        const b = parseInt(match[2], 10);
-        const start = Math.min(a, b);
-        const end = Math.max(a, b);
-        if (end - start <= 200) {
-          for (let n = start; n <= end; n++) {
-            if (n >= 1 && n <= maxSlot && !seen.has(n)) {
-              seen.add(n);
-              result.push(n);
-            }
-          }
-        }
-        working = working.replace(match[0], ' ');
-      }
-      const singleMatches = working.match(/\b\d{1,3}\b/g) || [];
-      singleMatches.forEach(tok => {
-        const n = parseInt(tok, 10);
-        if (n >= 1 && n <= maxSlot && !seen.has(n)) {
-          seen.add(n);
-          result.push(n);
-        }
-      });
-      return result;
-    }
-
-    function assignRequestToSlots(buyerName, explicitNums, randomCount, workingSlots) {
-      const name = buyerName.trim().replace(/^@+/, '');
-      if (!name) return { assigned: [], conflicts: [] };
-      const assigned = [];
-      const conflicts = [];
-
-      if (explicitNums && explicitNums.length > 0) {
-        explicitNums.forEach(num => {
-          const slot = workingSlots.find(s => s.num === num);
-          if (!slot) return;
-          if (!slot.buyer || slot.buyer.toLowerCase() === name.toLowerCase()) {
-            slot.buyer = name;
-            assigned.push(num);
-          } else {
-            // Fall back to next free slot or record conflict
-            conflicts.push(num);
-          }
-        });
-      }
-
-      if (randomCount && randomCount > 0) {
-        let remaining = randomCount;
-        for (const slot of workingSlots) {
-          if (remaining <= 0) break;
-          if (!slot.buyer) {
-            slot.buyer = name;
-            assigned.push(slot.num);
-            remaining--;
-          }
-        }
-      }
-
-      return { assigned, conflicts };
-    }
-
-    function handleManualAssign() {
-      const nameEl = document.getElementById('manualBuyerName');
-      const specEl = document.getElementById('manualSlotsSpec');
-      const name = nameEl.value.trim();
-      const spec = specEl.value.trim();
-
-      if (!name || !spec) {
-        showToast('Bitte Name und Losnummern (z. B. 50-54) oder Anzahl (z. B. 5) eingeben.', 'warn');
-        return;
-      }
-
-      const parsed = parseSlotSpecification(spec, state.config.slotCount);
-      let res;
-      if (parsed.mode === 'explicit') {
-        res = assignRequestToSlots(name, parsed.nums, 0, state.slots);
-      } else if (parsed.mode === 'count') {
-        res = assignRequestToSlots(name, [], parsed.count, state.slots);
-      } else {
-        showToast('Eingabe konnte nicht als Losnummer oder Anzahl erkannt werden.', 'warn');
-        return;
-      }
-
-      if (res.assigned.length > 0) {
-        nameEl.value = '';
-        specEl.value = '';
-        resetDrawStateInternal();
-        renderAll();
-        persistUserAction();
-        const extra = res.conflicts.length > 0 ? ' (Bereits belegt: ' + res.conflicts.join(', ') + ')' : '';
-        showToast(name + ': Lose ' + formatCompactRanges(res.assigned) + ' zugewiesen!' + extra);
-      } else {
-        showToast('Keine freien Lose für diese Auswahl verfügbar.', 'error');
-      }
-    }
-
-    function parseFacebookCommentsText(rawText, maxSlot) {
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const filtered = lines.filter(l => !/^(gefällt mir|antworten|teilen|\d+\s*(std|min|sek|tage|wochen)|alle kommentare)/i.test(l));
-      const entries = [];
-
-      for (let i = 0; i < filtered.length; i++) {
-        const line = filtered[i];
-        let buyer = '';
-        let body = '';
-
-        const colonMatch = line.match(/^([A-Za-zÄÖÜäöüß0-9 ._-]{2,40})\s*[:\-–]\s*(.+)$/);
-        if (colonMatch && !/^\d/.test(colonMatch[1])) {
-          buyer = colonMatch[1].trim();
-          body = colonMatch[2].trim();
-        } else if (
-          i + 1 < filtered.length &&
-          !/\d/.test(line) &&
-          line.split(/\s+/).length <= 4 &&
-          /\d/.test(filtered[i + 1])
-        ) {
-          // Typical multi-line Facebook copy-paste where Line 1 = Author Name, Line 2 = Comment text
-          buyer = line;
-          body = filtered[i + 1];
-          i++;
-        } else {
-          // Single line like "Markus Weber 50-54" or "Sabine Koch ich nehme 5 lose"
-          const splitMatch = line.match(/^([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .'-]{1,35}?)\s+((?:ich\b|nehm|bitte|nr|los|\d).*)$/i);
-          if (splitMatch) {
-            buyer = splitMatch[1].trim();
-            body = splitMatch[2].trim();
-          }
-        }
-
-        if (!buyer || !body) continue;
-
-        // Determine whether body specifies quantity ("5 Lose", "nehme 4", "3 Stück", "5 random") vs explicit slot numbers ("50-54", "12, 13, 14")
-        const hasRange = /(\d{1,3})\s*(?:-|–|—|bis)\s*(\d{1,3})/i.test(body);
-        const qtyMatch = body.match(/(?:nehm[e]?\s*|bitte\s*|für mich\s*)?(\d{1,3})\s*(?:los|lose|stück|stk|spots?|random|freie|egal)/i)
-          || body.match(/(?:ich nehme|nehme)\s+(\d{1,3})\b/i);
-
-        if (!hasRange && qtyMatch && !/,/.test(body)) {
-          entries.push({ buyer, nums: [], count: parseInt(qtyMatch[1], 10) });
-        } else {
-          const explicit = extractExplicitNumbersAndRanges(body, maxSlot);
-          if (explicit.length > 0) {
-            entries.push({ buyer, nums: explicit, count: 0 });
-          }
-        }
-      }
-      return entries;
-    }
-
-    function insertSampleComments() {
-      const sample = [
-        'Tobias Krüger: Ich nehme 4 Lose',
-        'Julia Neumann: 35-38 bitte',
-        'Daniel Schäfer: nehme 3 Stück random',
-        'Patrick Braun: Nr. 55, 56, 57, 58',
-        'Christian Wolf: 59-60'
-      ].join('\n');
-      document.getElementById('commentPasteArea').value = sample;
-      parseAndApplyComments(false);
-    }
-
-    function parseAndApplyComments(commitToState) {
-      const raw = document.getElementById('commentPasteArea').value;
-      const previewBox = document.getElementById('parserPreviewBox');
-      if (!raw.trim()) {
-        showToast('Bitte zuerst Facebook-Kommentare in das Textfeld einfügen.', 'warn');
-        return;
-      }
-
-      const parsedEntries = parseFacebookCommentsText(raw, state.config.slotCount);
-      if (parsedEntries.length === 0) {
-        previewBox.classList.remove('hidden');
-        previewBox.innerHTML = '<div class="text-red-700 font-semibold">Keine eindeutigen Zuordnungen erkannt. Nutze z. B. „Name: 50-54“ oder „Name: Ich nehme 5 Lose“.</div>';
-        return;
-      }
-
-      const workingSlots = commitToState ? state.slots : JSON.parse(JSON.stringify(state.slots));
-      const summaryLines = [];
-      let totalAssigned = 0;
-
-      parsedEntries.forEach(entry => {
-        const res = assignRequestToSlots(entry.buyer, entry.nums, entry.count, workingSlots);
-        totalAssigned += res.assigned.length;
-        const rangeText = res.assigned.length > 0 ? 'Lose ' + formatCompactRanges(res.assigned) : 'Keine freien Lose';
-        const conflictText = res.conflicts.length > 0 ? ' (Konflikt bei Nr. ' + res.conflicts.join(', ') + ')' : '';
-        summaryLines.push('<div><strong>' + escapeHtml(entry.buyer) + '</strong> → ' + escapeHtml(rangeText + conflictText) + '</div>');
-      });
-
-      previewBox.classList.remove('hidden');
-      previewBox.innerHTML =
-        '<div class="font-bold text-[#203731] mb-1">' +
-        (commitToState ? 'Übernommen (' : 'Vorschau (') +
-        totalAssigned + ' Lose erkannt):</div>' +
-        summaryLines.join('');
-
-      if (commitToState) {
-        document.getElementById('commentPasteArea').value = '';
-        resetDrawStateInternal();
-        renderAll();
-        persistUserAction();
-        showToast(totalAssigned + ' Lose aus Kommentaren übernommen!');
-      }
-    }
-
-    // =========================================================================
-    // OPENROUTER VISION SCREENSHOT IMPORT
-    // =========================================================================
-    function updateOpenRouterSettings() {
-      openRouterApiKeyMemory = document.getElementById('inputOpenRouterKey').value.trim();
-      state.openRouterModel = document.getElementById('selectVisionModel').value;
-      persistUserAction();
-    }
-
-    function handleScreenshotsSelected(event) {
-      const files = Array.from(event.target.files || []);
-      selectedScreenshots = files;
-      const lbl = document.getElementById('screenshotCountLabel');
-      lbl.textContent = files.length > 0
-        ? files.length + ' Screenshot(s) ausgewählt'
-        : 'Screenshots auswählen (Mehrfachauswahl)';
-    }
-
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function analyzeScreenshotsWithAI() {
-      const statusBox = document.getElementById('screenshotStatusBox');
-      const apiKey = document.getElementById('inputOpenRouterKey').value.trim() || openRouterApiKeyMemory;
-      if (!apiKey) {
-        statusBox.className = 'rounded-xl p-3 text-xs border bg-amber-50 border-amber-300 text-amber-900';
-        statusBox.textContent = 'Bitte gib deinen OpenRouter API-Key ein (oder nutze oben kostenlos Variante A per Copy & Paste).';
-        statusBox.classList.remove('hidden');
-        return;
-      }
-      if (selectedScreenshots.length === 0) {
-        statusBox.className = 'rounded-xl p-3 text-xs border bg-amber-50 border-amber-300 text-amber-900';
-        statusBox.textContent = 'Bitte zuerst mindestens einen Facebook-Kommentar-Screenshot auswählen.';
-        statusBox.classList.remove('hidden');
-        return;
-      }
-
-      statusBox.className = 'rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900';
-      statusBox.textContent = 'Analysiere ' + selectedScreenshots.length + ' Screenshot(s) über OpenRouter Vision...';
-      statusBox.classList.remove('hidden');
-
-      try {
-        const contentParts = [
-          {
-            type: 'text',
-            text:
-              'Extrahiere alle Los-Käufe aus diesen Facebook-Kommentar-Screenshots für ein Razz mit maximal ' +
-              state.config.slotCount +
-              ' Losen. Antworte AUSSCHLIESSLICH mit validem JSON im Format: {"entries":[{"buyer":"Vorname Nachname","explicit_numbers":[50,51,52],"random_count":0}]}. Wenn jemand z.B. "Ich nehme 5 Lose" ohne feste Nummern schreibt, setze explicit_numbers auf [] und random_count auf 5.'
-          }
-        ];
-
-        for (const file of selectedScreenshots.slice(0, 6)) {
-          const dataUrl = await fileToDataUrl(file);
-          contentParts.push({
-            type: 'image_url',
-            image_url: { url: dataUrl }
-          });
-        }
-
-        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + apiKey
-          },
-          body: JSON.stringify({
-            model: state.openRouterModel || 'google/gemini-2.5-flash',
-            messages: [{ role: 'user', content: contentParts }],
-            temperature: 0.1
-          })
-        }).catch(netErr => {
-          throw new Error('Netzwerkfehler zu OpenRouter: ' + netErr.message);
-        });
-
-        if (!response.ok) {
-          throw new Error('OpenRouter HTTP ' + response.status);
-        }
-
-        const data = await response.json();
-        const rawReply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-        const jsonMatch = rawReply.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) {
-          throw new Error('Keine strukturierte JSON-Liste in der KI-Antwort gefunden.');
-        }
-
-        const parsed = JSON.parse(jsonMatch[0]);
-        const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
-        let assignedCount = 0;
-        entries.forEach(item => {
-          const nums = Array.isArray(item.explicit_numbers)
-            ? item.explicit_numbers.map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= state.config.slotCount)
-            : [];
-          const cnt = parseInt(item.random_count, 10) || 0;
-          const res = assignRequestToSlots(String(item.buyer || ''), nums, cnt, state.slots);
-          assignedCount += res.assigned.length;
-        });
-
-        resetDrawStateInternal();
-        renderAll();
-        persistUserAction();
-        statusBox.className = 'rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold';
-        statusBox.textContent = 'Erfolgreich ausgewertet: ' + entries.length + ' Kommentare erkannt, ' + assignedCount + ' Lose zugewiesen!';
-        showToast(assignedCount + ' Lose aus Screenshots importiert!');
-      } catch (err) {
-        statusBox.className = 'rounded-xl p-3 text-xs border bg-red-50 border-red-300 text-red-800';
-        statusBox.textContent = 'Screenshot-Auswertung fehlgeschlagen: ' + (err && err.message ? err.message : 'Unbekannter Fehler');
-      }
-    }
-
-    // =========================================================================
-    // SLOT & PAYMENT MANAGEMENT
-    // =========================================================================
-    function toggleBuyerPaid(encodedName) {
-      const buyerName = decodeURIComponent(encodedName);
-      const matching = state.slots.filter(s => s.buyer.toLowerCase() === buyerName.toLowerCase());
-      if (matching.length === 0) return;
-      const allPaidNow = matching.every(s => s.paid);
-      matching.forEach(s => { s.paid = !allPaidNow; });
-      renderAll();
-      persistUserAction();
-    }
-
-    function toggleSingleSlotPaid(slotNum) {
-      const sl = state.slots.find(s => s.num === slotNum);
-      if (!sl || !sl.buyer) return;
-      sl.paid = !sl.paid;
-      renderAll();
-      persistUserAction();
-    }
-
-    function markAllBuyersPaid() {
-      state.slots.forEach(s => {
-        if (s.buyer.trim() !== '') s.paid = true;
-      });
-      renderAll();
-      persistUserAction();
-      showToast('Alle belegten Lose als bezahlt markiert!');
-    }
-
-    function clearSingleSlot(slotNum) {
-      const sl = state.slots.find(s => s.num === slotNum);
-      if (!sl) return;
-      sl.buyer = '';
-      sl.paid = false;
-      resetDrawStateInternal();
-      renderAll();
-      persistUserAction();
-    }
-
-    function inlineEditSlotBuyer(slotNum, newValue) {
-      const sl = state.slots.find(s => s.num === slotNum);
-      if (!sl) return;
-      sl.buyer = newValue.trim();
-      if (!sl.buyer) sl.paid = false;
-      resetDrawStateInternal();
-      renderKPIs();
-      renderPaymentSection();
-      renderDrawView();
-      persistUserAction();
-    }
-
-    function getAggregatedBuyers() {
-      const map = new Map();
-      state.slots.forEach(sl => {
-        const name = sl.buyer.trim();
-        if (!name) return;
-        const key = name.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, { name: name, nums: [], paidCount: 0 });
-        }
-        const rec = map.get(key);
-        rec.nums.push(sl.num);
-        if (sl.paid) rec.paidCount++;
-      });
-      return Array.from(map.values()).map(b => ({
-        name: b.name,
-        nums: b.nums,
-        count: b.nums.length,
-        amount: b.nums.length * state.config.slotPrice,
-        allPaid: b.paidCount === b.nums.length
-      }));
-    }
-
-    function formatCompactRanges(nums) {
-      if (!nums || nums.length === 0) return '';
-      const sorted = nums.slice().sort((a, b) => a - b);
-      const parts = [];
-      let start = sorted[0];
-      let prev = sorted[0];
-      for (let i = 1; i < sorted.length; i++) {
-        if (sorted[i] === prev + 1) {
-          prev = sorted[i];
-        } else {
-          parts.push(start === prev ? String(start) : start + '–' + prev);
-          start = sorted[i];
-          prev = sorted[i];
-        }
-      }
-      parts.push(start === prev ? String(start) : start + '–' + prev);
-      return parts.join(', ');
-    }
-
-    function copyFormattedSlotList() {
-      const lines = [
-        '🏈 ' + state.config.title,
-        '💰 ' + state.config.slotCount + ' Lose à ' + formatEuro(state.config.slotPrice) + ' | Gewinner-Position: Platz #' + state.config.winnerRank,
-        ''
-      ];
-      state.slots.forEach(sl => {
-        const check = state.config.paymentTracking && sl.buyer ? (sl.paid ? ' ✅' : ' ⏳') : '';
-        lines.push(String(sl.num).padStart(2, '0') + '. ' + (sl.buyer || '— frei —') + check);
-      });
-      copyToClipboard(lines.join('\n'), 'Komplette Losliste für Facebook kopiert!');
-    }
-
-    // =========================================================================
-    // DICE, CRYPTO FISHER-YATES SHUFFLE & AUDIT LOG
-    // =========================================================================
-    function cryptoRandomInt(maxExclusive) {
-      const arr = new Uint32Array(1);
-      window.crypto.getRandomValues(arr);
-      return arr[0] % maxExclusive;
-    }
-
-    function cryptoShuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = cryptoRandomInt(i + 1);
-        const tmp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = tmp;
-      }
-      return copy;
-    }
-
-    function resetDrawStateInternal() {
-      if (autoShuffleTimer) {
-        clearInterval(autoShuffleTimer);
-        autoShuffleTimer = null;
-      }
-      state.draw = {
-        die1: null,
-        die2: null,
-        targetRounds: 0,
-        currentRound: 0,
-        diceRolledAt: '',
-        completedAt: '',
-        order: getEligibleSlotNumbers(),
-        logs: []
-      };
-    }
-
-    function resetDrawOnly() {
-      resetDrawStateInternal();
-      renderDrawView();
-      renderKPIs();
-      persistUserAction();
-      showToast('Würfel & Misch-Liste auf chronologische Startreihenfolge zurückgesetzt.');
-    }
-
-    function handleDrawRuleChange() {
-      state.config.poolMode = document.getElementById('selectPoolMode').value;
-      state.config.minDiceSum = parseInt(document.getElementById('selectMinDice').value, 10) || 2;
-      const maxPool = getEligibleSlotNumbers().length;
-      if (state.config.winnerRank > maxPool) {
-        state.config.winnerRank = Math.max(1, maxPool);
-        document.getElementById('inputWinnerRank').value = state.config.winnerRank;
-      }
-      resetDrawStateInternal();
-      renderAll();
-      persistUserAction();
-    }
-
-    function rollTwoDice() {
-      if (isRollingDice) return;
-      if (state.draw.targetRounds > 0 && state.draw.currentRound > 0) {
-        showToast('Auslosung läuft bereits. Klicke oben rechts auf „Auslosung zurücksetzen“ für einen neuen Lauf.', 'warn');
-        return;
-      }
-
-      const eligible = getEligibleSlotNumbers();
-      if (eligible.length < 2) {
-        showToast('Mindestens 2 Lose im Pool erforderlich!', 'warn');
-        return;
-      }
-
-      isRollingDice = true;
-      const d1Box = document.getElementById('dieBox1');
-      const d2Box = document.getElementById('dieBox2');
-      d1Box.classList.add('dice-rolling');
-      d2Box.classList.add('dice-rolling');
-
-      let ticks = 0;
-      const anim = setInterval(() => {
-        ticks++;
-        d1Box.textContent = String(cryptoRandomInt(6) + 1);
-        d2Box.textContent = String(cryptoRandomInt(6) + 1);
-        if (ticks >= 10) {
-          clearInterval(anim);
-          d1Box.classList.remove('dice-rolling');
-          d2Box.classList.remove('dice-rolling');
-          finalizeDiceRoll();
-          isRollingDice = false;
-        }
-      }, 65);
-    }
-
-    function finalizeDiceRoll() {
-      const minSum = state.config.minDiceSum || 2;
-      let d1 = 1;
-      let d2 = 1;
-      let rerolls = 0;
-      do {
-        d1 = cryptoRandomInt(6) + 1;
-        d2 = cryptoRandomInt(6) + 1;
-        if (d1 + d2 < minSum) rerolls++;
-      } while (d1 + d2 < minSum && rerolls < 25);
-
-      const sum = d1 + d2;
-      const ts = formatNow(false) + ' ' + getTimezoneShortLabel();
-      state.draw.die1 = d1;
-      state.draw.die2 = d2;
-      state.draw.targetRounds = sum;
-      state.draw.currentRound = 0;
-      state.draw.diceRolledAt = ts;
-      state.draw.completedAt = '';
-      state.draw.order = getEligibleSlotNumbers();
-      state.draw.logs = [
-        '[' + ts + '] Würfelwurf: ' + d1 + ' + ' + d2 + ' = ' + sum + ' Misch-Runden' + (rerolls > 0 ? ' (' + rerolls + 'x Auto-Reroll < ' + minSum + ')' : '')
-      ];
-
-      renderDrawView();
-      renderKPIs();
-      persistUserAction();
-      showToast('Gewürfelt: ' + d1 + ' + ' + d2 + ' = ' + sum + ' Runden!');
-    }
-
-    function runSingleShuffleStep() {
-      if (state.draw.targetRounds <= 0) {
-        showToast('Bitte zuerst würfeln (Schritt 1)!', 'warn');
-        return;
-      }
-      if (state.draw.currentRound >= state.draw.targetRounds) {
-        showToast('Alle ' + state.draw.targetRounds + ' Misch-Runden sind bereits abgeschlossen!', 'warn');
-        return;
-      }
-
-      state.draw.order = cryptoShuffleArray(state.draw.order);
-      state.draw.currentRound += 1;
-      const ts = formatNow(true) + ' ' + getTimezoneShortLabel();
-      const rankIdx = Math.min(state.config.winnerRank, state.draw.order.length) - 1;
-      const slotAtRankNum = state.draw.order[rankIdx];
-      const slotObj = state.slots.find(s => s.num === slotAtRankNum);
-      const leaderLabel = (slotObj && slotObj.buyer ? slotObj.buyer : 'Freilos') + ' (Los #' + slotAtRankNum + ')';
-
-      if (state.draw.currentRound === state.draw.targetRounds) {
-        state.draw.completedAt = ts;
-        state.draw.logs.push('[' + ts + '] FINALE Runde ' + state.draw.currentRound + '/' + state.draw.targetRounds + ' → GEWINNER Platz #' + (rankIdx + 1) + ': ' + leaderLabel);
-        triggerWinnerConfetti();
-      } else {
-        state.draw.logs.push('[' + ts + '] Runde ' + state.draw.currentRound + '/' + state.draw.targetRounds + ' gemischt (Platz #' + (rankIdx + 1) + ': ' + leaderLabel + ')');
-      }
-
-      renderDrawView();
-      renderKPIs();
-      persistUserAction();
-    }
-
-    function runAutoAllShuffles() {
-      if (state.draw.targetRounds <= 0) {
-        showToast('Bitte zuerst mit den 2 Würfeln würfeln!', 'warn');
-        return;
-      }
-      if (state.draw.currentRound >= state.draw.targetRounds) {
-        showToast('Auslosung ist bereits fertig.', 'warn');
-        return;
-      }
-      if (autoShuffleTimer) return;
-
-      runSingleShuffleStep();
-      if (state.draw.currentRound >= state.draw.targetRounds) return;
-
-      autoShuffleTimer = setInterval(() => {
-        if (state.draw.currentRound >= state.draw.targetRounds) {
-          clearInterval(autoShuffleTimer);
-          autoShuffleTimer = null;
-          return;
-        }
-        runSingleShuffleStep();
-        if (state.draw.currentRound >= state.draw.targetRounds) {
-          clearInterval(autoShuffleTimer);
-          autoShuffleTimer = null;
-        }
-      }, 1050);
-    }
-
-    function triggerWinnerConfetti() {
-      if (typeof confetti === 'function') {
-        try {
-          confetti({
-            particleCount: 90,
-            spread: 70,
-            origin: { y: 0.6 },
-            colors: ['#203731', '#FFB612', '#ffffff']
-          });
-        } catch (e) {}
-      }
-    }
-
-    // =========================================================================
-    // FACEBOOK LIVE CHECK-IN POST TEMPLATES
-    // =========================================================================
-    function copyFacebookStatusPost(stepNum) {
-      const ts = formatNow(false) + ' (' + getTimezoneShortLabel() + ')';
-      let text = '';
-
-      if (stepNum === 1) {
-        const pp = state.config.paypalInfo ? '\n👉 PayPal: ' + state.config.paypalInfo : '';
-        text = '🛑 RAZZ GESCHLOSSEN (' + ts + ')!\n' +
-          'Danke euch allen für ' + state.config.title + '! Bitte überweist jetzt euren Anteil (' +
-          formatEuro(state.config.slotPrice) + ' je Los).' + pp +
-          '\nSobald alles da ist, gehe ich hier mit Video & Weltzeituhr rein! 🧀🏈';
-      } else if (stepNum === 2) {
-        text = '🟢 LIVE-START (' + ts + ')!\n' +
-          'Alle Zahlungen sind bestätigt – vielen Dank für die schnelle Abwicklung! ' +
-          'Ich starte jetzt die Videoaufzeichnung und würfle die Misch-Runden aus. Gewinner ist Platz #' +
-          state.config.winnerRank + ' nach der letzten Runde. Viel Glück allen! 🎲🧀';
-      } else if (stepNum === 3) {
-        if (!state.draw.targetRounds) {
-          showToast('Noch nicht gewürfelt – würfle zuerst für Post 3!', 'warn');
-          return;
-        }
-        text = '🎲 WÜRFEL SIND GEFALLEN (' + state.draw.diceRolledAt + '):\n' +
-          'Augenzahl: ' + state.draw.die1 + ' + ' + state.draw.die2 + ' = ' + state.draw.targetRounds +
-          ' Durchgänge! Ich mische die Liste jetzt ' + state.draw.targetRounds + 'x durch.';
-      } else if (stepNum === 4) {
-        const isDone = state.draw.targetRounds > 0 && state.draw.currentRound >= state.draw.targetRounds;
-        const rankIdx = Math.min(state.config.winnerRank, state.draw.order.length) - 1;
-        const winSlotNum = state.draw.order[rankIdx];
-        const winSlot = state.slots.find(s => s.num === winSlotNum);
-        const winName = winSlot && winSlot.buyer ? '@' + winSlot.buyer : 'Freilos #' + winSlotNum;
-        text = '🏆 ERGEBNIS — ' + state.config.title + ' (' + (state.draw.completedAt || ts) + ')\n' +
-          'Nach ' + (isDone ? state.draw.targetRounds : '—') + ' Misch-Runden (' +
-          (state.draw.die1 || '?') + '+' + (state.draw.die2 || '?') + ') steht unser Gewinner auf Platz #' +
-          (rankIdx + 1) + ' fest:\n\n' +
-          '🎉 Herzlichen Glückwunsch ' + winName + ' (Los #' + winSlotNum + ')! 🧀🏈\n' +
-          '📹 Das komplette ungeschnittene Beweisvideo mit Weltzeituhr lade ich direkt hier drunter hoch!';
-      }
-
-      copyToClipboard(text, 'Facebook-Post #' + stepNum + ' kopiert!');
-    }
-
-    // =========================================================================
-    // LIVE BROADCAST CANVAS & DUAL VIDEO RECORDER (MOBILE + DESKTOP)
-    // =========================================================================
-    function drawBroadcastFrame() {
-      const canvas = document.getElementById('broadcastCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-
-      // Background
-      ctx.fillStyle = '#12221d';
-      ctx.fillRect(0, 0, W, H);
-
-      // Top Header Bar
-      ctx.fillStyle = '#203731';
-      ctx.fillRect(0, 0, W, 74);
-      ctx.fillStyle = '#FFB612';
-      ctx.fillRect(0, 72, W, 4);
-
-      // Brand Badge
-      ctx.fillStyle = '#FFB612';
-      ctx.beginPath();
-      ctx.roundRect(18, 15, 44, 44, 10);
-      ctx.fill();
-      ctx.fillStyle = '#203731';
-      ctx.font = '800 24px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('G', 40, 45);
-
-      // Title & Winner Rule
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 19px Inter, sans-serif';
-      const titleShort = state.config.title.length > 44 ? state.config.title.slice(0, 43) + '…' : state.config.title;
-      ctx.fillText(titleShort, 74, 35);
-
-      ctx.fillStyle = '#a7f3d0';
-      ctx.font = '600 13px Inter, sans-serif';
-      ctx.fillText(
-        'Pool: ' + state.draw.order.length + ' Lose  |  Gewinner-Position: Platz #' + state.config.winnerRank,
-        74,
-        56
-      );
-
-      // World Clock Box (Top Right)
-      ctx.fillStyle = '#0c1714';
-      ctx.beginPath();
-      ctx.roundRect(W - 295, 12, 277, 50, 10);
-      ctx.fill();
-      ctx.strokeStyle = '#FFB612';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#FFB612';
-      ctx.font = '700 17px "JetBrains Mono", monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(formatNow(true), W - 28, 36);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 11px Inter, sans-serif';
-      ctx.fillText('OFFIZIELLE WELTZEIT (' + getTimezoneShortLabel() + ')', W - 28, 53);
-
-      // Left Status Column (Dice + Round Progress)
-      ctx.fillStyle = '#1a3029';
-      ctx.beginPath();
-      ctx.roundRect(18, 92, 250, H - 110, 14);
-      ctx.fill();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#a7f3d0';
-      ctx.font = '700 12px Inter, sans-serif';
-      ctx.fillText('WÜRFEL (2W6)', 34, 118);
-
-      // Two Dice Boxes on Canvas
-      const d1Text = state.draw.die1 ? String(state.draw.die1) : '?';
-      const d2Text = state.draw.die2 ? String(state.draw.die2) : '?';
-
-      [0, 1].forEach(idx => {
-        const dx = 34 + idx * 80;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(dx, 130, 62, 62, 12);
-        ctx.fill();
-        ctx.strokeStyle = '#FFB612';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.fillStyle = '#203731';
-        ctx.font = '800 30px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(idx === 0 ? d1Text : d2Text, dx + 31, 172);
-      });
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFB612';
-      ctx.font = '800 24px "JetBrains Mono", monospace';
-      const sumStr = state.draw.targetRounds > 0 ? '= ' + state.draw.targetRounds : '= —';
-      ctx.fillText(sumStr, 196, 170);
-
-      // Round Counter
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 12px Inter, sans-serif';
-      ctx.fillText('MISCH-FORTSCHRITT', 34, 226);
-
-      const isFinal = state.draw.targetRounds > 0 && state.draw.currentRound >= state.draw.targetRounds;
-      ctx.fillStyle = isFinal ? '#FFB612' : '#ffffff';
-      ctx.font = '800 22px "JetBrains Mono", monospace';
-      const progText = state.draw.targetRounds > 0
-        ? 'Runde ' + state.draw.currentRound + ' / ' + state.draw.targetRounds
-        : 'Startliste';
-      ctx.fillText(progText, 34, 254);
-
-      // Progress Bar
-      ctx.fillStyle = '#0c1714';
-      ctx.beginPath();
-      ctx.roundRect(34, 268, 218, 12, 6);
-      ctx.fill();
-      if (state.draw.targetRounds > 0 && state.draw.currentRound > 0) {
-        const pct = Math.min(1, state.draw.currentRound / state.draw.targetRounds);
-        ctx.fillStyle = '#FFB612';
-        ctx.beginPath();
-        ctx.roundRect(34, 268, Math.max(12, 218 * pct), 12, 6);
-        ctx.fill();
-      }
-
-      // Winner Spotlight Box on Left Panel
-      const winRank = Math.min(state.config.winnerRank, Math.max(1, state.draw.order.length));
-      const currentRankSlotNum = state.draw.order[winRank - 1];
-      const currentRankSlot = state.slots.find(s => s.num === currentRankSlotNum);
-      const currentHolder = currentRankSlot && currentRankSlot.buyer ? currentRankSlot.buyer : '— frei —';
-
-      ctx.fillStyle = isFinal ? '#FFB612' : '#0f1f1a';
-      ctx.beginPath();
-      ctx.roundRect(30, 304, 226, 108, 12);
-      ctx.fill();
-
-      ctx.fillStyle = isFinal ? '#152621' : '#FFB612';
-      ctx.font = '800 11px Inter, sans-serif';
-      ctx.fillText(isFinal ? 'OFFIZIELLER GEWINNER (PLATZ #' + winRank + ')' : 'AKTUELL AUF PLATZ #' + winRank, 44, 328);
-
-      ctx.fillStyle = isFinal ? '#152621' : '#ffffff';
-      ctx.font = '800 18px Inter, sans-serif';
-      const holderTrim = currentHolder.length > 18 ? currentHolder.slice(0, 17) + '…' : currentHolder;
-      ctx.fillText(holderTrim, 44, 358);
-
-      ctx.fillStyle = isFinal ? '#203731' : '#94a3b8';
-      ctx.font = '700 13px "JetBrains Mono", monospace';
-      ctx.fillText('Ursprungs-Los #' + (currentRankSlotNum || '—'), 44, 384);
-
-      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(42, 488, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fecaca';
-        ctx.font = '700 12px "JetBrains Mono", monospace';
-        const secs = Math.floor((Date.now() - recordingStartTime) / 1000);
-        ctx.fillText('REC ' + String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0'), 56, 492);
-      }
-
-      // Right Panel: Multi-Column Live Ordered List (shows top 30 or window centered around winnerRank)
-      ctx.fillStyle = '#182c25';
-      ctx.beginPath();
-      ctx.roundRect(282, 92, W - 300, H - 110, 14);
-      ctx.fill();
-
-      const order = state.draw.order;
-      const maxVisible = 30;
-      let startIdx = 0;
-      if (order.length > maxVisible && winRank > 24) {
-        startIdx = Math.min(order.length - maxVisible, Math.max(0, winRank - 15));
-      }
-      const slice = order.slice(startIdx, startIdx + maxVisible);
-
-      ctx.fillStyle = '#a7f3d0';
-      ctx.font = '700 12px Inter, sans-serif';
-      const rangeHeader = order.length > maxVisible
-        ? 'LIVE-REIHENFOLGE (PLÄTZE ' + (startIdx + 1) + '–' + (startIdx + slice.length) + ' VON ' + order.length + ')'
-        : 'LIVE-REIHENFOLGE (ALLE ' + order.length + ' PLÄTZE)';
-      ctx.fillText(rangeHeader, 300, 116);
-
-      const cols = 2;
-      const rowsPerCol = 15;
-      const colW = (W - 336) / cols;
-      const rowH = 25;
-
-      slice.forEach((slotNum, idx) => {
-        const rank = startIdx + idx + 1;
-        const col = Math.floor(idx / rowsPerCol);
-        const row = idx % rowsPerCol;
-        const x = 300 + col * (colW + 10);
-        const y = 128 + row * (rowH + 1);
-        const isWinRow = rank === winRank;
-
-        ctx.fillStyle = isWinRow ? '#FFB612' : '#0f1d18';
-        ctx.beginPath();
-        ctx.roundRect(x, y, colW, rowH - 2, 5);
-        ctx.fill();
-
-        const sl = state.slots.find(s => s.num === slotNum);
-        const bName = sl && sl.buyer ? sl.buyer : '— frei —';
-        const trimmedName = bName.length > 18 ? bName.slice(0, 17) + '…' : bName;
-
-        ctx.fillStyle = isWinRow ? '#152621' : '#94a3b8';
-        ctx.font = '700 11px "JetBrains Mono", monospace';
-        ctx.fillText('#' + String(rank).padStart(2, '0'), x + 7, y + 16);
-
-        ctx.fillStyle = isWinRow ? '#152621' : '#f8fafc';
-        ctx.font = (isWinRow ? '800' : '600') + ' 12px Inter, sans-serif';
-        ctx.fillText(trimmedName, x + 40, y + 16);
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = isWinRow ? '#203731' : '#6ee7b7';
-        ctx.font = '600 11px "JetBrains Mono", monospace';
-        ctx.fillText('[Los ' + slotNum + ']', x + colW - 7, y + 16);
-        ctx.textAlign = 'left';
-      });
-    }
-
-    function selectSupportedMimeType() {
-      if (typeof MediaRecorder === 'undefined') return '';
-      const candidates = [
-        'video/webm;codecs=vp8',
-        'video/mp4',
-        'video/webm'
-      ];
-      for (const mime of candidates) {
-        if (MediaRecorder.isTypeSupported(mime)) return mime;
-      }
-      return '';
-    }
-
-    function toggleCanvasRecording() {
-      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
-        stopActiveRecording();
-        return;
-      }
-
-      const canvas = document.getElementById('broadcastCanvas');
-      if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-        showToast('Dein aktueller Browser unterstützt keine direkte Canvas-Videoaufzeichnung.', 'error');
-        return;
-      }
-
-      try {
-        drawBroadcastFrame();
-        const stream = canvas.captureStream(30);
-        startRecorderWithStream(stream, 'canvas');
-      } catch (err) {
-        showToast('Aufnahme konnte nicht gestartet werden: ' + err.message, 'error');
-      }
-    }
-
-    async function startDesktopScreenRecording() {
-      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
-        stopActiveRecording();
-        return;
-      }
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
-        showToast('Tab-/Bildschirmaufnahme ist auf Smartphones blockiert – nutze den roten Button „In-App Video starten“!', 'warn');
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-        stream.getVideoTracks()[0].addEventListener('ended', () => {
-          if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
-            stopActiveRecording();
-          }
-        });
-        startRecorderWithStream(stream, 'screen');
-      } catch (err) {
-        showToast('Desktop-Aufnahme abgebrochen oder auf Mobilgerät nicht verfügbar. Nutze „In-App Video starten“.', 'warn');
-      }
-    }
-
-    function startRecorderWithStream(stream, mode) {
-      recordedChunks = [];
-      activeMediaStream = stream;
-      recordingMode = mode;
-      const mime = selectSupportedMimeType();
-      const options = mime ? { mimeType: mime } : {};
-      activeMediaRecorder = new MediaRecorder(stream, options);
-
-      activeMediaRecorder.ondataavailable = function (ev) {
-        if (ev.data && ev.data.size > 0) {
-          recordedChunks.push(ev.data);
-        }
-      };
-
-      activeMediaRecorder.onstop = function () {
-        const finalMime = activeMediaRecorder.mimeType || 'video/webm';
-        recordedBlob = new Blob(recordedChunks, { type: finalMime });
-        if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
-        recordedBlobUrl = URL.createObjectURL(recordedBlob);
-
-        const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
-        const videoEl = document.getElementById('recordedVideoPreview');
-        const dlBtn = document.getElementById('btnDownloadVideo');
-        const box = document.getElementById('recordedVideoBox');
-        const meta = document.getElementById('recordedVideoMeta');
-
-        videoEl.src = recordedBlobUrl;
-        dlBtn.href = recordedBlobUrl;
-        dlBtn.download = 'packer-razz-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
-        meta.textContent = (recordedBlob.size / (1024 * 1024)).toFixed(2) + ' MB (' + ext.toUpperCase() + ')';
-        box.classList.remove('hidden');
-
-        if (activeMediaStream) {
-          activeMediaStream.getTracks().forEach(t => t.stop());
-          activeMediaStream = null;
-        }
-        updateRecordingButtonsUI(false);
-        showToast('Videoaufzeichnung gespeichert! Direkt zum Download oder Teilen bereit.');
-      };
-
-      recordingStartTime = Date.now();
-      activeMediaRecorder.start(500);
-      updateRecordingButtonsUI(true);
-      showToast(mode === 'canvas' ? 'In-App Video läuft! Jetzt würfeln & mischen.' : 'Tab-Aufnahme läuft!');
-    }
-
-    function stopActiveRecording() {
-      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
-        activeMediaRecorder.stop();
-      }
-    }
-
-    function updateRecordingButtonsUI(isRec) {
-      const btnLabel = document.getElementById('btnStartCanvasRecLabel');
-      const navBadge = document.getElementById('navBadgeRec');
-      const timerBadge = document.getElementById('recTimerBadge');
-      if (isRec) {
-        btnLabel.textContent = 'Aufnahme stoppen & speichern';
-        navBadge.classList.remove('hidden');
-        timerBadge.className = 'text-xs font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 rec-dot';
-        timerBadge.textContent = 'REC läuft';
-      } else {
-        btnLabel.textContent = 'In-App Video starten';
-        navBadge.classList.add('hidden');
-        timerBadge.className = 'text-xs font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-        timerBadge.textContent = 'Bereit';
-      }
-    }
-
-    async function shareRecordedVideo() {
-      if (!recordedBlob) {
-        showToast('Noch kein Video aufgenommen.', 'warn');
-        return;
-      }
-      const ext = recordedBlob.type.includes('mp4') ? 'mp4' : 'webm';
-      const file = new File([recordedBlob], 'packer-razz-draw.' + ext, { type: recordedBlob.type });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: state.config.title,
-            text: 'Offizielles Razz-Auslosungsvideo: ' + state.config.title,
-            files: [file]
-          });
-          return;
-        } catch (err) {}
-      }
-      showToast('Direktes Datei-Teilen wird auf diesem Gerät nicht unterstützt – bitte „Video speichern“ klicken und bei Facebook anhängen.', 'warn');
-    }
-
-    // =========================================================================
-    // JSON BACKUP EXPORT / IMPORT
-    // =========================================================================
-    function exportBackupJson() {
-      const payload = JSON.stringify(state, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'packer-razz-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('JSON-Backup heruntergeladen.');
-    }
-
-    function importBackupJson(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          state = migrateState(parsed);
-          syncConfigInputs();
-          renderAll();
-          persistUserAction();
-          showToast('Razz-Backup erfolgreich geladen!');
-        } catch (err) {
-          showToast('Ungültige JSON-Datei.', 'error');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    // =========================================================================
-    // UI RENDERING
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function syncConfigInputs() {
-      document.getElementById('inputRazzTitle').value = state.config.title;
-      document.getElementById('inputSlotCount').value = state.config.slotCount;
-      document.getElementById('inputSlotPrice').value = state.config.slotPrice;
-      document.getElementById('inputWinnerRank').value = state.config.winnerRank;
-      document.getElementById('inputPaypalInfo').value = state.config.paypalInfo;
-      document.getElementById('togglePaymentTracking').checked = Boolean(state.config.paymentTracking);
-      document.getElementById('timezoneSelect').value = state.timezone || 'Europe/Berlin';
-      document.getElementById('selectVisionModel').value = state.openRouterModel || 'google/gemini-2.5-flash';
-      document.getElementById('selectPoolMode').value = state.config.poolMode || 'all';
-      document.getElementById('selectMinDice').value = String(state.config.minDiceSum || 2);
-    }
-
-    function renderTabs() {
-      const tabs = ['setup', 'list', 'draw'];
-      const ids = {
-        setup: { btn: 'tabBtnSetup', view: 'viewSetup' },
-        list: { btn: 'tabBtnList', view: 'viewList' },
-        draw: { btn: 'tabBtnDraw', view: 'viewDraw' }
-      };
-      tabs.forEach(t => {
-        const btn = document.getElementById(ids[t].btn);
-        const view = document.getElementById(ids[t].view);
-        if (state.activeTab === t) {
-          view.classList.remove('hidden');
-          btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 bg-[#f1f5f3] text-[#203731]';
-        } else {
-          view.classList.add('hidden');
-          btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/60';
-        }
-      });
-    }
-
-    function renderKPIs() {
-      const total = state.config.slotCount;
-      const takenSlots = state.slots.filter(s => s.buyer.trim() !== '');
-      const paidSlots = takenSlots.filter(s => s.paid);
-      const buyers = getAggregatedBuyers();
-      const unpaidBuyers = buyers.filter(b => !b.allPaid);
-
-      document.getElementById('headerRazzSubtitle').textContent =
-        state.config.title + ' • ' + total + ' Lose à ' + formatEuro(state.config.slotPrice);
-      document.getElementById('navBadgeSlots').textContent = takenSlots.length + '/' + total;
-
-      document.getElementById('kpiSlots').textContent = takenSlots.length + ' / ' + total;
-      document.getElementById('kpiSlotsSub').textContent =
-        (total - takenSlots.length) === 0 ? 'Razz ist komplett voll!' : 'Noch ' + (total - takenSlots.length) + ' Lose frei';
-
-      document.getElementById('kpiVolume').textContent = formatEuro(total * state.config.slotPrice);
-      document.getElementById('kpiPricePerSlot').textContent = total + ' × ' + formatEuro(state.config.slotPrice) + ' pro Los';
-
-      if (state.config.paymentTracking) {
-        document.getElementById('kpiPaid').textContent =
-          formatEuro(paidSlots.length * state.config.slotPrice) + ' / ' + formatEuro(takenSlots.length * state.config.slotPrice);
-        document.getElementById('kpiUnpaidSub').textContent =
-          unpaidBuyers.length === 0 && takenSlots.length > 0
-            ? 'Alle Teilnehmer haben bezahlt ✓'
-            : unpaidBuyers.length + ' Person(en) noch offen';
-      } else {
-        document.getElementById('kpiPaid').textContent = 'Deaktiviert';
-        document.getElementById('kpiUnpaidSub').textContent = 'Admin-Verlosung ohne Tracking';
-      }
-
-      document.getElementById('kpiWinnerRank').tex
+  }, 60);
+}
+
+function stepMix() {
+  if (!state.draw.target) { toast('Erst Schritt 1 (Würfeln)!', true); return; }
+  if (state.draw.round >= state.draw.target) return;
+  state.draw.order = shuffle(state.draw.order);
+  state.draw.round++;
+  const ts = nowStr(true) + ' ' + tzShort(), rIdx = Math.min(state.cfg.rank, state.draw.order.length) - 1;
+  const wNum = state.draw.order[rIdx], sl = state.slots.find(x => x.num === wNum);
+  const who = (sl && sl.buyer ? sl.buyer : 'Freilos') + ' (#' + wNum + ')';
+  if (state.draw.round === state.draw.target) {
+    state.draw.doneAt = ts;
+    state.draw.logs.push('[' + ts + '] FINALE ' + state.draw.round + '/' + state.draw.target + ' → GEWINNER #' + (rIdx + 1) + ': ' + who);
+    if (typeof confetti === 'function') try { confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 }, colors: ['#203731','#FFB612','#ffffff'] }); } catch (e) {}
+  } else state.draw.logs.push('[' + ts + '] Runde ' + state.draw.round + '/' + state.draw.target + ' (#' + (rIdx + 1) + ': ' + who + ')');
+  renderAll(); saveState();
+}
+
+function autoMix() {
+  if (!state.draw.target || state.draw.round >= state.draw.target || mixTimer) return;
+  stepMix();
+  if (state.draw.round < state.draw.target) mixTimer = setInterval(() => { stepMix(); if (state.draw.round >= state.draw.target) { clearInterval(mixTimer); mixTimer = null; } }, 1000);
+}
+
+function copyFbPost(n) {
+  const ts = nowStr(false) + ' (' + tzShort() + ')';
+  let txt = '';
+  if (n === 1) txt = '🛑 RAZZ GESCHLOSSEN (' + ts + ')\nDanke für eure Teilnahme bei ' + state.cfg.title + '! Bitte jetzt ' + eur(state.cfg.price) + ' je Los per PayPal senden' + (state.cfg.paypal ? ': ' + state.cfg.paypal : '.') + '\nDanach lose ich live mit Video & Weltzeituhr aus! 🧀🏈';
+  else if (n === 2) txt = '🟢 GEHE JETZT REIN (' + ts + ')\nAlle Zahlungen bestätigt! Starte jetzt Video + Weltzeituhr + 2 Würfel. Gewinner ist Platz #' + state.cfg.rank + ' nach der letzten Runde. Good Luck! 🎲🧀';
+  else if (n === 3) { if (!state.draw.target) { toast('Erst würfeln!', true); return; } txt = '🎲 WÜRFEL (' + state.draw.rolledAt + '): ' + state.draw.d1 + ' + ' + state.draw.d2 + ' = ' + state.draw.target + ' Runden! Mische jetzt durch...'; }
+  else {
+    const rIdx = Math.min(state.cfg.rank, state.draw.order.length) - 1, wNum = state.draw.order[rIdx], sl = state.slots.find(x => x.num === wNum);
+    txt = '🏆 GEWINNER — ' + state.cfg.title + ' (' + (state.draw.doneAt || ts) + ')\nNach ' + (state.draw.target || '—') + ' Runden (' + (state.draw.d1 || '?') + '+' + (state.draw.d2 || '?') + ') gewinnt Platz #' + (rIdx + 1) + ':\n\n🎉 Glückwunsch ' + (sl && sl.buyer ? '@' + sl.buyer : 'Los #' + wNum) + ' (Ursprungs-Los #' + wNum + ')! 🧀🏈\n📹 Das Beweisvideo lade ich direkt hier drunter hoch!';
+  }
+  copyTxt(txt, 'FB-Post #' + n + ' kopiert!');
+}
+
+function drawCanvas() {
+  const c = $('razzCanvas'); if (!c) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.fillStyle = '#11201c'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#203731'; ctx.fillRect(0, 0, W, 108);
+  ctx.fillStyle = '#FFB612'; ctx.fillRect(0, 105, W, 4);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(state.cfg.title.slice(0, 34), 18, 34);
+
+  ctx.fillStyle = '#0a1411'; ctx.fillRect(16, 46, W - 32, 48);
+  ctx.strokeStyle = '#FFB612'; ctx.lineWidth = 1.5; ctx.strokeRect(16, 46, W - 32, 48);
+  ctx.fillStyle = '#FFB612'; ctx.font = 'bold 21px monospace';
+  ctx.fillText(nowStr(true) + ' ' + tzShort(), 28, 77);
+  if (rec && rec.state === 'recording') {
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(W - 78, 70, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fecaca'; ctx.font = 'bold 14px monospace'; ctx.fillText('REC', W - 64, 75);
+  }
+
+  ctx.fillStyle = '#1a312a'; ctx.fillRect(16, 120, W - 32, 86);
+  [0, 1].forEach(i => {
+    const x = 28 + i * 70;
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, 133, 56, 56);
+    ctx.strokeStyle = '#FFB612'; ctx.lineWidth = 3; ctx.strokeRect(x, 133, 56, 56);
+    ctx.fillStyle = '#203731'; ctx.font = 'bold 30px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(i === 0 ? (state.draw.d1 || '?') : (state.draw.d2 || '?'), x + 28, 171);
+  });
+  ctx.textAlign = 'left'; ctx.fillStyle = '#FFB612'; ctx.font = 'bold 22px monospace';
+  ctx.fillText(state.draw.target ? '= ' + state.draw.target + ' Runden' : 'Würfel bereit', 176, 156);
+  const done = state.draw.target > 0 && state.draw.round >= state.draw.target;
+  ctx.fillStyle = done ? '#fde047' : '#a7f3d0'; ctx.font = 'bold 17px monospace';
+  ctx.fillText('Stand: Runde ' + state.draw.round + ' / ' + (state.draw.target || '—'), 176, 184);
+
+  const rIdx = Math.min(state.cfg.rank, Math.max(1, state.draw.order.length)) - 1;
+  const wNum = state.draw.order[rIdx], wSlot = state.slots.find(x => x.num === wNum);
+  const wName = wSlot && wSlot.buyer ? wSlot.buyer : '— frei —';
+  ctx.fillStyle = done ? '#FFB612' : '#182d26'; ctx.fillRect(16, 216, W - 32, 66);
+  ctx.fillStyle = done ? '#13231f' : '#FFB612'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText((done ? '🏆 GEWINNER AUF PLATZ #' : 'ZIEL-POSITION PLATZ #') + (rIdx + 1), 28, 238);
+  ctx.fillStyle = done ? '#13231f' : '#fff'; ctx.font = 'bold 21px sans-serif';
+  ctx.fillText(wName.slice(0, 24) + ' [Los #' + (wNum || '-') + ']', 28, 267);
+
+  const ord = state.draw.order, vis = 36;
+  let start = (ord.length > vis && (rIdx + 1) > 28) ? Math.min(ord.length - vis, Math.max(0, rIdx - 16)) : 0;
+  const slice = ord.slice(start, start + vis);
+  ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('LIVE-LISTE (PLÄTZE ' + (start + 1) + '–' + (start + slice.length) + ' VON ' + ord.length + ')', 18, 306);
+  const colW = (W - 44) / 2, rowH = 29;
+  slice.forEach((sNum, i) => {
+    const pos = start + i + 1, x = 16 + Math.floor(i / 18) * (colW + 12), y = 316 + (i % 18) * rowH, hit = pos === (rIdx + 1);
+    ctx.fillStyle = hit ? '#FFB612' : '#182c25'; ctx.fillRect(x, y, colW, rowH - 3);
+    const sl = state.slots.find(z => z.num === sNum), nm = (sl && sl.buyer ? sl.buyer : 'frei').slice(0, 14);
+    ctx.fillStyle = hit ? '#13231f' : '#94a3b8'; ctx.font = 'bold 12px monospace'; ctx.fillText('#' + String(pos).padStart(2, '0'), x + 6, y + 18);
+    ctx.fillStyle = hit ? '#13231f' : '#f8fafc'; ctx.font = (hit ? 'bold ' : '') + '13px sans-serif'; ctx.fillText(nm, x + 38, y + 18);
+    ctx.textAlign = 'right'; ctx.fillStyle = hit ? '#203731' : '#6ee7b7'; ctx.font = '11px monospace'; ctx.fillText('L' + sNum, x + colW - 6, y + 18); ctx.textAlign = 'left';
+  });
+}
+
+function toggleVideoRec() {
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  const c = $('razzCanvas');
+  if (!c || !c.captureStream || typeof MediaRecorder === 'undefined') { toast('Videoaufnahme hier nicht verfügbar.', true); return; }
+  drawCanvas(); recChunks = []; recStream = c.captureStream(30);
+  const mime = ['video/webm;codecs=vp8','video/mp4','video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : {});
+  rec.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+  rec.onstop = () => {
+    const m = rec.mimeType || 'video/webm', ext = m.includes('mp4') ? 'mp4' : 'webm';
+    recBlob = new Blob(recChunks, { type: m });
+    if (recUrl) URL.revokeObjectURL(recUrl);
+    recUrl = URL.createObjectURL(recBlob);
+    $('vidPreview').src = recUrl; $('btnDlVid').href = recUrl; $('btnDlVid').download = 'packer-razz-' + Date.now() + '.' + ext;
+    $('vidMeta').textContent = (recBlob.size / 1048576).toFixed(2) + ' MB';
+    $('vidDoneBox').classList.remove('hidden');
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    setRecUi(false); toast('Video fertig!');
+  };
+  rec.start(500); setRecUi(true); toast('Aufnahme läuft!');
+}
+
+function setRecUi(on) {
+  $('recBtnTxt').textContent = on ? '⏹ Aufnahme stoppen & speichern' : 'Beweisvideo starten (Hochformat)';
+  $('recDot').className = on ? 'w-2.5 h-2.5 rounded-full bg-yellow-300 rec-pulse' : 'w-2.5 h-2.5 rounded-full bg-white';
+  $('navSubRec').textContent = on ? '🔴 REC läuft' : 'Würfel & Video';
+}
+
+async function shareVideoFile() {
+  if (!recBlob) return;
+  const f = new File([recBlob], 'packer-razz.' + (recBlob.type.includes('mp4') ? 'mp4' : 'webm'), { type: recBlob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ title: state.cfg.title, files: [f] }); return; } catch (e) {} }
+  toast('Tippe auf „Video speichern“ und lade es bei Facebook hoch.');
+}
+
+function exportJson() {
+  const u = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })), a = document.createElement('a');
+  a.href = u; a.download = 'razz-backup.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+
+function importJson(ev) {
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { try { state = migrate(JSON.parse(String(fr.result))); syncInputs(); toggleModal('menuModal', false); renderAll(); saveState(); toast('Backup geladen!'); } catch (e) { toast('Ungültige Datei', true); } };
+  fr.readAsText(f); ev.target.value = '';
+}
+
+function syncInputs() {
+  $('cfgTitle').value = state.cfg.title; $('cfgCount').value = state.cfg.count; $('cfgPrice').value = state.cfg.price;
+  $('cfgRank').value = state.cfg.rank; $('cfgPaypal').value = state.cfg.paypal; $('cfgPayTrack').checked = Boolean(state.cfg.payTrack);
+  $('tzSel').value = state.tz; $('orModel').value = state.orModel; $('poolMode').value = state.cfg.pool; $('minDice').value = String(state.cfg.minDice);
+  try { const k = window['localStorage'].getItem(LS_OR); if (k) $('orKey').value = k; } catch (e) {}
+}
+
+function renderKpis() {
+  const tot = state.cfg.count, taken = state.slots.filter(s => s.buyer.trim() !== ''), paid = taken.filter(s => s.paid), unp = groupedBuyers().filter(b => !b.paid);
+  $('hdrSub').textContent = state.cfg.title + ' • Platz #' + state.cfg.rank;
+  $('navSubSlots').textContent = taken.length + '/' + tot;
+  $('kpiSlots').textContent = taken.length + ' / ' + tot;
+  $('kpiFree').textContent = (tot - taken.length) === 0 ? 'Voll!' : (tot - taken.length) + ' frei';
+  $('kpiWinRank').textContent = 'Platz #' + state.cfg.rank;
+  $('kpiVol').textContent = eur(tot * state.cfg.price);
+  $('kpiPaid').textContent = state.cfg.payTrack ? eur(paid.length * state.cfg.price) : 'Optional';
+  $('kpiOpen').textContent = state.cfg.payTrack ? (unp.length ? unp.length + ' offen' : 'Alle bezahlt ✓') : 'Aus';
+}
+
+function renderListTab() {
+  $('payRemindCard').classList.toggle('hidden', !state.cfg.payTrack);
+  const buyers = groupedBuyers(), unp = buyers.filter(b => !b.paid), wE = $('chkAmt').checked;
+  $('remindTxt').value = !buyers.length ? 'Noch keine Teilnehmer.' : !unp.length ? 'Alle haben bezahlt – bereit zur Auslosung!' :
+    'Hallo ' + unp.map(u => wE ? '@' + u.name + ' (' + eur(u.sum) + ')' : '@' + u.name).join(' ') + ', bitte bezahlt schnellstmöglich noch eure offenen Anteile' + (state.cfg.paypal ? ' (' + state.cfg.paypal + ')' : '') + ', damit wir starten können!';
+
+  const isB = state.listMode === 'buyers', flt = $('slotFilter').value;
+  $('subBtnBuyers').className = 'py-2 rounded-lg text-xs font-extrabold ' + (isB ? 'bg-white text-[#203731] shadow-sm' : 'text-slate-600');
+  $('subBtnSlots').className = 'py-2 rounded-lg text-xs font-extrabold ' + (!isB ? 'bg-white text-[#203731] shadow-sm' : 'text-slate-600');
+  $('buyersContainer').classList.toggle('hidden', !isB); $('slotsContainer').classList.toggle('hidden', isB);
+
+  if (isB) {
+    const l = flt === 'unpaid' ? unp : buyers;
+    $('buyersContainer').innerHTML = l.length ? l.map(b =>
+      '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><div class="min-w-0"><div class="text-xs font-extrabold truncate">' + esc(b.name) + '</div><div class="mono text-[11px] text-slate-500">' + b.count + 'x (' + esc(compactNums(b.nums)) + ') • ' + eur(b.sum) + '</div></div>' +
+      (state.cfg.payTrack ? '<button onclick="toggleBuyerPay(\'' + encodeURIComponent(b.name) + '\')" class="px-3 py-2 rounded-xl text-xs font-extrabold border shrink-0 ' + (b.paid ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300') + '">' + (b.paid ? '✓ Bezahlt' : 'Offen') + '</button>' : '') + '</div>'
+    ).join('') : '<div class="text-xs text-slate-400 text-center py-4">Keine Einträge.</div>';
+  } else {
+    const fs = state.slots.filter(s => { const h = s.buyer.trim() !== ''; return flt === 'taken' ? h : flt === 'free' ? !h : flt === 'unpaid' ? (h && !s.paid) : true; });
+    $('slotsContainer').innerHTML = fs.map(s => {
+      const h = s.buyer.trim() !== '';
+      return '<div class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-white"><span class="w-8 h-7 rounded-lg gb-green text-[#FFB612] mono text-xs font-bold flex items-center justify-center shrink-0">' + s.num + '</span>' +
+        '<input type="text" value="' + esc(s.buyer) + '" placeholder="Frei..." onchange="editSlot(' + s.num + ', this.value)" class="flex-1 min-w-0 bg-transparent text-xs font-semibold focus:outline-none py-1" />' +
+        (state.cfg.payTrack && h ? '<button onclick="toggleSlotPay(' + s.num + ')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ' + (s.paid ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300') + '">' + (s.paid ? '✓' : '€') + '</button>' : '') +
+        (h ? '<button onclick="clearSlot(' + s.num + ')" class="px-2 py-1 text-slate-400 font-bold">✕</button>' : '') + '</div>';
+    }).join('');
+  }
+}
+
+function renderDrawTab() {
+  syncOrder();
+  $('dBox1').textContent = state.draw.d1 || '?'; $('dBox2').textContent = state.draw.d2 || '?';
+  $('dSumTxt').textContent = state.draw.target ? state.draw.target + 'x' : '—';
+  $('dTimeTxt').textContent = state.draw.rolledAt || 'Bereit';
+  const can = state.draw.target > 0 && state.draw.round < state.draw.target, done = state.draw.target > 0 && state.draw.round >= state.draw.target;
+  $('btnStepMix').disabled = !can; $('btnAutoMix').disabled = !can;
+  const rIdx = Math.min(state.cfg.rank, Math.max(1, state.draw.order.length)) - 1;
+  $('roundBadge').textContent = 'Runde ' + state.draw.round + ' / ' + (state.draw.target || '—');
+  $('liveListTitle').textContent = done ? 'Finales Ergebnis (' + state.draw.target + ' Runden)' : state.draw.round > 0 ? 'Nach Runde ' + state.draw.round : 'Start-Liste (Chronologisch)';
+
+  if (done) {
+    const wNum = state.draw.order[rIdx], sl = state.slots.find(x => x.num === wNum);
+    $('winPosLbl').textContent = '' + (rIdx + 1); $('winNameLbl').textContent = sl && sl.buyer ? sl.buyer : 'Freilos';
+    $('winMetaLbl').textContent = 'Ursprungs-Los #' + wNum + ' • ' + state.draw.doneAt;
+    $('winBanner').classList.remove('hidden');
+  } else $('winBanner').classList.add('hidden');
+
+  $('drawListBox').innerHTML = state.draw.order.map((num, i) => {
+    const pos = i + 1, sl = state.slots.find(x => x.num === num), hit = pos === (rIdx + 1);
+    const cls = hit && done ? 'gb-gold border-2 border-[#203731] text-[#13231f]' : hit ? 'bg-amber-50 border-2 border-amber-400' : 'bg-slate-50 border border-slate-200';
+    return '<div class="flex items-center justify-between px-3 py-2 rounded-xl ' + cls + '"><div class="flex items-center gap-2 min-w-0"><span class="mono text-xs font-black w-8">#' + pos + '</span><span class="text-xs font-bold truncate">' + esc(sl && sl.buyer ? sl.buyer : '— frei —') + '</span>' +
+      (hit ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#203731] text-[#FFB612]">' + (done ? 'GEWINNER' : 'ZIEL') + '</span>' : '') + '</div><span class="mono text-[11px] font-semibold opacity-75">Los #' + num + '</span></div>';
+  }).join('');
+
+  $('auditBox').innerHTML = state.draw.logs.length ? state.draw.logs.map(l => '<div>' + esc(l) + '</div>').join('') : '<div class="text-slate-400">Noch kein Wurf protokolliert.</div>';
+}
+
+function renderAll() {
+  ['setup','list','draw'].forEach(t => {
+    const cap = t.charAt(0).toUpperCase() + t.slice(1);
+    $('tab' + cap).classList.toggle('hidden', state.tab !== t);
+    $('nav' + cap).className = 'py-2.5 flex flex-col items-center text-xs ' + (state.tab === t ? 'font-extrabold text-[#203731] border-t-2 border-[#203731] bg-emerald-50/40' : 'font-bold text-slate-500 border-t-2 border-transparent');
+  });
+  renderKpis(); renderListTab(); renderDrawTab(); drawCanvas();
+}
+
+const tickClock = () => { const el = $('clockTxt'); if (el) el.textContent = nowStr(false); };
+
+async function boot() {
+  let loaded = null;
+  try { if (window.pageVault && window.pageVault.ready) await window.pageVault.ready; loaded = await window.pageVault?.load('app.state'); } catch (e) {}
+  if (!loaded) { try { const raw = window['localStorage'].getItem(LS_KEY); if (raw) loaded = JSON.parse(raw); } catch (e) {} }
+  if (loaded) state = migrate(loaded); else syncOrder(state);
+  try { window.pageVault?.onRestore?.(async () => { try { const r = await window.pageVault?.load('app.state'); if (r) { state = migrate(r); syncInputs(); renderAll(); } } catch (e) {} }); } catch (e) {}
+  $('bootWarn').classList.add('hidden'); $('jsBootDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+  syncInputs(); renderAll(); tickClock(); setInterval(tickClock, 500);
+  const anim = () => { if (state.tab === 'draw' || (rec && rec.state === 'recording')) drawCanvas(); requestAnimationFrame(anim); };
+  requestAnimationFrame(anim);
+}
+window.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
