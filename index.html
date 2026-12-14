@@ -1,0 +1,2122 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packer Treasure Box — Razz Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f3;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .gb-green { background-color: #203731; }
+    .gb-green-dark { background-color: #152621; }
+    .gb-gold { background-color: #FFB612; }
+    .gb-gold-text { color: #FFB612; }
+    .dice-box {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .dice-rolling {
+      animation: diceShake 0.45s infinite;
+    }
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(0.96); }
+      75% { transform: rotate(-8deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .rec-dot {
+      animation: pulseRec 1.1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header with Live Precision World Clock -->
+  <header class="gb-green text-white shadow-lg sticky top-0 z-30 border-b-4 border-[#FFB612]">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl gb-gold text-[#203731] font-extrabold flex items-center justify-center text-lg shadow-inner select-none">
+          G
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Packer Treasure Box</h1>
+            <span class="text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFB612]/20 text-[#FFB612] border border-[#FFB612]/40">Razz Studio</span>
+          </div>
+          <p id="headerRazzSubtitle" class="text-xs text-emerald-200/90 truncate max-w-[260px] sm:max-w-md">Lade Razz...</p>
+        </div>
+      </div>
+
+      <!-- Live Precision World Clock -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="gb-green-dark border border-emerald-700/70 rounded-xl px-3 py-1.5 flex items-center gap-2.5 shadow-inner">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <div>
+            <div id="liveClockDisplay" class="font-mono-num text-sm sm:text-base font-bold text-[#FFB612] leading-tight">--.--.---- • --:--:--</div>
+            <div class="flex items-center gap-1.5 text-[10px] text-emerald-200/80">
+              <span>Offizielle Weltzeit:</span>
+              <select id="timezoneSelect" onchange="handleTimezoneChange(this.value)" class="bg-transparent text-emerald-100 font-semibold focus:outline-none cursor-pointer underline decoration-dotted">
+                <option value="Europe/Berlin" class="text-slate-900">DE (MEZ/MESZ)</option>
+                <option value="UTC" class="text-slate-900">UTC Weltzeit</option>
+                <option value="Asia/Bangkok" class="text-slate-900">ICT (Bangkok)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnNewRazzModal" onclick="openNewRazzModal()" class="px-3 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1.5 border border-emerald-600/50 transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Neues Razz</span>
+          </button>
+          <button id="btnExportJson" onclick="exportBackupJson()" title="JSON-Backup speichern" class="px-2.5 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1 border border-emerald-600/50 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Backup</span>
+          </button>
+          <label for="jsonImportInput" title="JSON-Backup laden" class="px-2.5 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1 border border-emerald-600/50 transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          </label>
+          <input id="jsonImportInput" type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pt-1">
+      <button id="tabBtnSetup" onclick="switchTab('setup')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 bg-[#f1f5f3] text-[#203731]">
+        <span>1. Setup &amp; Kommentare</span>
+      </button>
+      <button id="tabBtnList" onclick="switchTab('list')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/60">
+        <span>2. Losliste &amp; PayPal</span>
+        <span id="navBadgeSlots" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-950/70 text-[#FFB612] font-mono-num">0/60</span>
+      </button>
+      <button id="tabBtnDraw" onclick="switchTab('draw')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/60">
+        <span>3. Verlosung &amp; Video</span>
+        <span id="navBadgeRec" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-red-600 text-white font-bold uppercase">REC</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Belegte Lose</div>
+        <div id="kpiSlots" class="text-xl font-extrabold text-slate-900 font-mono-num mt-0.5">0 / 60</div>
+        <div id="kpiSlotsSub" class="text-xs text-slate-500 mt-0.5">Noch 60 frei</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gesamtvolumen / Lospreis</div>
+        <div id="kpiVolume" class="text-xl font-extrabold text-slate-900 font-mono-num mt-0.5">300,00 €</div>
+        <div id="kpiPricePerSlot" class="text-xs text-slate-500 mt-0.5">60 × 5,00 € pro Los</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">PayPal-Eingang</div>
+        <div id="kpiPaid" class="text-xl font-extrabold text-emerald-700 font-mono-num mt-0.5">0,00 €</div>
+        <div id="kpiUnpaidSub" class="text-xs text-amber-600 font-medium mt-0.5">0 Personen offen</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gewinner-Regel</div>
+        <div id="kpiWinnerRank" class="text-xl font-extrabold text-[#203731] font-mono-num mt-0.5">Platz #7</div>
+        <div id="kpiDrawStatus" class="text-xs text-slate-500 mt-0.5">Bereit zur Auslosung</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: SETUP & KOMMENTAR / SCREENSHOT IMPORT -->
+    <!-- ========================================== -->
+    <section id="viewSetup" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left: Razz Configuration -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="settings-2" class="w-4 h-4 text-[#203731]"></i>
+              <span>Razz-Parameter festlegen</span>
+            </h2>
+            <button id="btnFillDemoRazz" onclick="fillFullDemoRazz()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">
+              60er Demo komplett füllen
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="inputRazzTitle" class="block text-xs font-semibold text-slate-700 mb-1">Objekt / Memorabilia-Titel</label>
+              <input id="inputRazzTitle" type="text" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#203731]" placeholder="z. B. Packer Treasure Box #14 – Signierter Helm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputSlotCount" class="block text-xs font-semibold text-slate-700 mb-1">Anzahl Lose</label>
+                <input id="inputSlotCount" type="number" min="2" max="500" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
+              </div>
+              <div>
+                <label for="inputSlotPrice" class="block text-xs font-semibold text-slate-700 mb-1">Preis pro Los (€)</label>
+                <input id="inputSlotPrice" type="number" min="0.5" step="0.5" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputWinnerRank" class="block text-xs font-semibold text-slate-700 mb-1">Gewinner-Platz auf Liste</label>
+                <input id="inputWinnerRank" type="number" min="1" max="500" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num font-bold text-[#203731] bg-amber-50/60 focus:outline-none focus:ring-2 focus:ring-[#203731]" />
+                <p class="text-[11px] text-slate-500 mt-1">z. B. <strong>1</strong> (Erster) oder <strong>7</strong> (Siebter gewinnt)</p>
+              </div>
+              <div>
+                <label for="inputPaypalInfo" class="block text-xs font-semibold text-slate-700 mb-1">PayPal-Konto (für Posts)</label>
+                <input id="inputPaypalInfo" type="text" oninput="updateConfigFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#203731]" placeholder="paypal.me/PackerBox (F&amp;F)" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-slate-800">Bezahl-Haken aktivieren</div>
+                <div class="text-[11px] text-slate-500">Optional für eigene Admin-Verlosungen</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input id="togglePaymentTracking" type="checkbox" onchange="togglePaymentTrackingChange(this.checked)" class="sr-only peer" checked />
+                <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-[#203731]"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Manual Quick Add inside Setup -->
+          <div class="pt-3 border-t border-slate-200 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Manuelle Schnell-Zuweisung</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="manualBuyerName" type="text" placeholder="Name (z. B. Markus)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#203731]" />
+              <input id="manualSlotsSpec" type="text" placeholder="Nr. (50-54) oder Anz. (5)" class="sm:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
+              <button id="btnManualAssign" onclick="handleManualAssign()" class="sm:col-span-3 rounded-xl gb-green hover:bg-emerald-900 text-white font-bold text-xs px-3 py-2 transition">
+                Zuweisen
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">Tipp: Bereich wie <code class="bg-slate-100 px-1 rounded">50-54</code>, Einzelnummern <code class="bg-slate-100 px-1 rounded">12, 18</code> oder reine Anzahl <code class="bg-slate-100 px-1 rounded">5</code> für nächste freie Lose.</p>
+          </div>
+        </div>
+
+        <!-- Right: Facebook Comment Text Parser & OpenRouter Screenshot OCR -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Method A: Smart Copy-Paste Parser (Zero-Cost, Instant) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="message-square-text" class="w-4 h-4 text-[#203731]"></i>
+                  <span>Variante A: Facebook-Kommentare einfügen (Sofort-Parser)</span>
+                </h2>
+                <p class="text-xs text-slate-500">Erkennt sowohl Wunschnummern (<span class="font-mono-num">50-54</span>) als auch Mengen (<span class="italic">„Ich nehme 5 Lose“</span>).</p>
+              </div>
+              <button id="btnInsertSampleComments" onclick="insertSampleComments()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                Beispiel-Kommentare testen
+              </button>
+            </div>
+
+            <textarea id="commentPasteArea" rows="5" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" placeholder="Kommentare aus Facebook hier reinkopieren, z. B.:&#10;Markus Weber: Ich nehme 5 Lose&#10;Philipp Klein: 50-54 bitte&#10;Sabine Koch: nehme 3 Stück&#10;Jan Hoffmann: 21, 22 und 23"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500">Format je Zeile oder FB-Block: Name + Wunsch-Lose / Anzahl</span>
+              <div class="flex items-center gap-2">
+                <button id="btnPreviewComments" onclick="parseAndApplyComments(false)" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+                  Vorschau prüfen
+                </button>
+                <button id="btnApplyComments" onclick="parseAndApplyComments(true)" class="px-4 py-2 rounded-xl gb-green hover:bg-emerald-900 text-white text-xs font-bold transition flex items-center gap-1.5">
+                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                  <span>Direkt in Losliste eintragen</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="parserPreviewBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1.5"></div>
+          </div>
+
+          <!-- Method B: Screenshot Upload via OpenRouter Vision API -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="image-plus" class="w-4 h-4 text-[#203731]"></i>
+                  <span>Variante B: Facebook-Screenshots auslesen (KI-Vision)</span>
+                </h2>
+                <p class="text-xs text-slate-500">Mehrere Kommentar-Screenshots hochladen und automatisch via OpenRouter Vision zuordnen lassen.</p>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-semibold">OpenRouter</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputOpenRouterKey" class="block text-[11px] font-semibold text-slate-600 mb-1">OpenRouter API-Key</label>
+                <input id="inputOpenRouterKey" type="password" oninput="updateOpenRouterSettings()" placeholder="sk-or-v1-..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-[#203731]" />
+              </div>
+              <div>
+                <label for="selectVisionModel" class="block text-[11px] font-semibold text-slate-600 mb-1">Vision-Modell</label>
+                <select id="selectVisionModel" onchange="updateOpenRouterSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#203731]">
+                  <option value="google/gemini-2.5-flash">google/gemini-2.5-flash (Schnell &amp; günstig)</option>
+                  <option value="openai/gpt-4o-mini">openai/gpt-4o-mini</option>
+                  <option value="anthropic/claude-3.5-sonnet">anthropic/claude-3.5-sonnet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <label for="screenshotInput" class="px-3.5 py-2 rounded-xl border-2 border-dashed border-emerald-700/40 hover:border-emerald-700 bg-emerald-50/40 text-xs font-bold text-[#203731] cursor-pointer transition flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span id="screenshotCountLabel">Screenshots auswählen (Mehrfachauswahl)</span>
+              </label>
+              <input id="screenshotInput" type="file" accept="image/*" multiple onchange="handleScreenshotsSelected(event)" class="hidden" />
+
+              <button id="btnAnalyzeScreenshots" onclick="analyzeScreenshotsWithAI()" class="px-4 py-2 rounded-xl gb-gold hover:brightness-95 text-[#203731] text-xs font-extrabold transition flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Screenshots auswerten</span>
+              </button>
+            </div>
+            <div id="screenshotStatusBox" class="hidden rounded-xl p-3 text-xs border"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: LOSLISTE (1-60), PAYPAL & @-REMINDER -->
+    <!-- ========================================== -->
+    <section id="viewList" class="hidden space-y-5">
+
+      <!-- Payment Reminder Bar -->
+      <div id="paymentReminderPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="at-sign" class="w-4 h-4 text-amber-600"></i>
+              <span>Facebook @-Zahlungserinnerung</span>
+            </h2>
+            <p class="text-xs text-slate-500">Erstellt automatisch den fertigen Kommentar mit <code class="bg-slate-100 px-1 rounded">@Name</code> für alle offenen Zahlungen.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+              <input id="chkIncludeAmountsInReminder" type="checkbox" onchange="renderPaymentSection()" class="rounded text-[#203731]" checked />
+              <span>Beträge (€) anhängen</span>
+            </label>
+            <button id="btnMarkAllPaid" onclick="markAllBuyersPaid()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition">
+              Alle als bezahlt markieren
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <textarea id="reminderTextOutput" rows="2" readonly class="flex-1 rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs sm:text-sm text-slate-800 focus:outline-none"></textarea>
+          <button id="btnCopyReminder" onclick="copyTextFromField('reminderTextOutput', 'Zahlungserinnerung kopiert!')" class="px-4 py-2.5 rounded-xl gb-green hover:bg-emerald-900 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Erinnerung kopieren</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Grouped Buyers Summary (1-Click Paid Check) -->
+        <div id="buyersSummaryColumn" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-bold text-slate-900">Teilnehmer &amp; Bezahlstatus</h3>
+            <span id="buyerCountBadge" class="text-xs font-semibold text-slate-500">0 Käufer</span>
+          </div>
+          <div id="buyersSummaryList" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Full Numbered Slot List (1 to N) -->
+        <div id="fullSlotListColumn" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Komplette Losliste (1 bis <span id="slotMaxLabel">60</span>)</h3>
+              <select id="slotFilterSelect" onchange="renderSlotsList()" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                <option value="all">Alle Lose zeigen</option>
+                <option value="taken">Nur vergebene Lose</option>
+                <option value="free">Nur freie Lose</option>
+                <option value="unpaid">Nur unbezahlte Lose</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyCleanSlotList" onclick="copyFormattedSlotList()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                <span>Liste für FB kopieren</span>
+              </button>
+              <button id="btnGoToDrawFromList" onclick="switchTab('draw')" class="px-3 py-1.5 rounded-lg gb-gold text-[#203731] text-xs font-extrabold transition">
+                Zur Verlosung →
+              </button>
+            </div>
+          </div>
+
+          <div id="slotsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: LIVE-VERLOSUNG, WÜRFEL & VIDEO STUDIO -->
+    <!-- ========================================== -->
+    <section id="viewDraw" class="hidden space-y-5">
+
+      <!-- Quick Facebook Status Post Strip (3-4 Admin Check-in Posts) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-[#203731]"></i>
+            <span>Schnell-Posts für Facebook-Kommentare (inkl. sekundengenauer Uhrzeit)</span>
+          </div>
+          <span class="text-[11px] text-slate-500">1 Klick kopiert den aktuellen Status-Post in die Zwischenablage</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <button id="btnFbPost1" onclick="copyFacebookStatusPost(1)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
+            <div class="text-xs font-bold text-slate-900">1. Razz zu &amp; PayPal-Start</div>
+            <div class="text-[11px] text-slate-500 truncate">„Razz ist geschlossen! Bitte jetzt per PayPal...“</div>
+          </button>
+          <button id="btnFbPost2" onclick="copyFacebookStatusPost(2)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
+            <div class="text-xs font-bold text-slate-900">2. Alles bezahlt — Gehe rein!</div>
+            <div class="text-[11px] text-slate-500 truncate">„Alle Zahlungen da! Ich starte jetzt Live + Video...“</div>
+          </button>
+          <button id="btnFbPost3" onclick="copyFacebookStatusPost(3)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
+            <div class="text-xs font-bold text-slate-900">3. Würfel-Zwischenstand</div>
+            <div class="text-[11px] text-slate-500 truncate">„Würfel zeigen X Runden um HH:MM:SS Uhr...“</div>
+          </button>
+          <button id="btnFbPost4" onclick="copyFacebookStatusPost(4)" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#203731] hover:bg-emerald-50/40 transition">
+            <div class="text-xs font-bold text-slate-900">4. Finaler Gewinner-Post</div>
+            <div class="text-[11px] text-slate-500 truncate">„Glückwunsch @Gewinner auf Platz #X! Video anbei...“</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Draw & Video Recording Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Column: Video Recorder + Dice & Shuffle Controls -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- Video Recording Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="video" class="w-4 h-4 text-red-600"></i>
+                <span>Beweis-Videoaufzeichnung</span>
+              </h2>
+              <span id="recTimerBadge" class="text-xs font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Bereit</span>
+            </div>
+
+            <!-- Live HD Broadcast Canvas (Recorded automatically via captureStream on Mobile & Desktop!) -->
+            <div class="rounded-xl overflow-hidden border-2 border-slate-800 bg-[#152621] shadow-inner">
+              <canvas id="broadcastCanvas" width="960" height="540" class="w-full h-auto block"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              <strong>In-App Video (Handy &amp; PC):</strong> Zeichnet den obigen Live-Monitor mit Weltzeituhr, Würfeln, Mischrunden und Gewinnerliste direkt als Videodatei auf – ganz ohne Zusatz-App.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnStartCanvasRec" onclick="toggleCanvasRecording()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                <span id="btnStartCanvasRecLabel">In-App Video starten</span>
+              </button>
+              <button id="btnStartScreenRec" onclick="startDesktopScreenRecording()" class="px-3 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5" title="Funktioniert in Desktop-Browsern (Chrome/Edge/Vivaldi)">
+                <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                <span>Tab aufnehmen (PC)</span>
+              </button>
+            </div>
+
+            <!-- Recorded Video Download & Direct Share Box -->
+            <div id="recordedVideoBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-900">Aufzeichnung fertig!</span>
+                <span id="recordedVideoMeta" class="text-[11px] font-mono-num text-emerald-700"></span>
+              </div>
+              <video id="recordedVideoPreview" controls playsinline class="w-full rounded-lg bg-black max-h-44"></video>
+              <div class="flex flex-wrap gap-2">
+                <a id="btnDownloadVideo" href="#recordedVideoBox" download="packer-razz-draw.webm" class="flex-1 px-3 py-2 rounded-lg gb-green text-white text-xs font-bold text-center hover:bg-emerald-900 transition">
+                  Video speichern
+                </a>
+                <button id="btnShareVideo" onclick="shareRecordedVideo()" class="flex-1 px-3 py-2 rounded-lg gb-gold text-[#203731] text-xs font-extrabold hover:brightness-95 transition">
+                  Direkt auf FB teilen
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dice & Shuffle Controls Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">1. Würfeln &amp; 2. Liste durchmischen</h2>
+              <button id="btnResetDraw" onclick="resetDrawOnly()" class="text-xs text-slate-500 hover:text-red-600 font-semibold">
+                Auslosung zurücksetzen
+              </button>
+            </div>
+
+            <!-- Draw Pool & Dice Rule Options -->
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label for="selectPoolMode" class="block text-[11px] font-semibold text-slate-600 mb-1">Los-Pool für Mischung</label>
+                <select id="selectPoolMode" onchange="handleDrawRuleChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                  <option value="all">Alle Plätze (1 bis N)</option>
+                  <option value="taken">Nur vergebene Lose</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectMinDice" class="block text-[11px] font-semibold text-slate-600 mb-1">Würfel-Regel (2W6)</label>
+                <select id="selectMinDice" onchange="handleDrawRuleChange()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                  <option value="2">Standard (2 bis 12 Runden)</option>
+                  <option value="4">Mind. 4 Augen (Auto-Reroll &lt;4)</option>
+                  <option value="5">Mind. 5 Augen (Auto-Reroll &lt;5)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Visual 2 Dice Arena -->
+            <div class="rounded-2xl gb-green p-4 text-white flex items-center justify-between gap-4 shadow-inner">
+              <div class="flex items-center gap-3">
+                <div id="dieBox1" class="dice-box w-14 h-14 rounded-2xl bg-white text-[#203731] font-mono-num font-extrabold text-2xl flex items-center justify-center shadow-md border-2 border-[#FFB612]">
+                  ?
+                </div>
+                <span class="text-lg font-bold text-emerald-300">+</span>
+                <div id="dieBox2" class="dice-box w-14 h-14 rounded-2xl bg-white text-[#203731] font-mono-num font-extrabold text-2xl flex items-center justify-center shadow-md border-2 border-[#FFB612]">
+                  ?
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-emerald-200">Misch-Runden</div>
+                <div id="diceSumDisplay" class="text-3xl font-extrabold font-mono-num text-[#FFB612]">—</div>
+                <div id="diceTimestampDisplay" class="text-[10px] font-mono-num text-emerald-200/80">Noch nicht gewürfelt</div>
+              </div>
+            </div>
+
+            <!-- Action Buttons: Step 1 Roll, Step 2 Shuffle -->
+            <div class="space-y-2">
+              <button id="btnRollDice" onclick="rollTwoDice()" class="w-full py-3 rounded-xl gb-gold hover:brightness-95 text-[#203731] font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="dices" class="w-4 h-4"></i>
+                <span>Schritt 1: Mit 2 Würfeln würfeln</span>
+              </button>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="btnShuffleStep" onclick="runSingleShuffleStep()" class="py-2.5 px-3 rounded-xl border-2 border-[#203731] text-[#203731] hover:bg-emerald-50 font-bold text-xs transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  Einzeln mischen (Nächste)
+                </button>
+                <button id="btnShuffleAuto" onclick="runAutoAllShuffles()" class="py-2.5 px-3 rounded-xl gb-green hover:bg-emerald-900 text-white font-bold text-xs transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  Alle Runden automatisch
+                </button>
+              </div>
+            </div>
+
+            <!-- Audit Log per Shuffle Round -->
+            <div class="border-t border-slate-100 pt-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sekundengenaues Runden-Protokoll</div>
+              <div id="drawAuditLog" class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 text-[11px] font-mono-num text-slate-700 max-h-36 overflow-y-auto space-y-1">
+                <div class="text-slate-400">Warte auf Würfelwurf...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Ordered List under the Dice + Final Winner Banner -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col space-y-4">
+
+          <!-- Winner Highlight Banner (Appears when final round completes) -->
+          <div id="winnerAnnouncementCard" class="hidden rounded-2xl bg-gradient-to-r from-[#203731] to-[#152621] border-2 border-[#FFB612] p-4 text-white shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-[#FFB612]">Offizielles Endergebnis • Gewinner-Platz #<span id="winBannerRank">7</span></div>
+                <div id="winBannerName" class="text-2xl font-extrabold mt-0.5">—</div>
+                <div id="winBannerMeta" class="text-xs text-emerald-200 font-mono-num mt-0.5">Ursprüngliches Los #—</div>
+              </div>
+              <button id="btnCopyWinnerPost" onclick="copyFacebookStatusPost(4)" class="px-4 py-2 rounded-xl gb-gold text-[#203731] text-xs font-extrabold hover:brightness-95 transition">
+                Gewinner-Post kopieren
+              </button>
+            </div>
+          </div>
+
+          <!-- List Header showing current Round X of Y -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="drawListHeading" class="text-base font-extrabold text-slate-900">Start-Liste (Chronologisch 1 bis 60)</h2>
+              <p id="drawListSubheading" class="text-xs text-slate-500">Gewinner-Position ist vorab festgelegt auf <strong class="text-[#203731]">Platz #7</strong> der finalen Liste.</p>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono-num text-xs font-bold text-slate-800">
+              Runde: <span id="roundProgressBadge" class="text-[#203731]">0 / —</span>
+            </div>
+          </div>
+
+          <!-- Live Shuffled List -->
+          <div id="drawLiveListContainer" class="space-y-1.5 max-h-[640px] overflow-y-auto pr-1"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Neues Razz anlegen -->
+  <div id="newRazzModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Neues Razz starten</h3>
+        <button id="btnCloseNewRazzModal" onclick="closeNewRazzModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">Alle bisherigen Los-Zuordnungen und Würfelergebnisse werden für ein frisches Razz geleert.</p>
+      <div class="space-y-3">
+        <div>
+          <label for="modalTitle" class="block text-xs font-semibold text-slate-700 mb-1">Produkt / Box-Name</label>
+          <input id="modalTitle" type="text" value="Packer Treasure Box #15" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="modalCount" class="block text-xs font-semibold text-slate-700 mb-1">Lose</label>
+            <input id="modalCount" type="number" min="2" max="500" value="60" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-mono-num" />
+          </div>
+          <div>
+            <label for="modalPrice" class="block text-xs font-semibold text-slate-700 mb-1">€ / Los</label>
+            <input id="modalPrice" type="number" min="0.5" step="0.5" value="5" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-mono-num" />
+          </div>
+          <div>
+            <label for="modalWinnerRank" class="block text-xs font-semibold text-slate-700 mb-1">Gewinner #</label>
+            <input id="modalWinnerRank" type="number" min="1" max="500" value="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-mono-num" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelNewRazz" onclick="closeNewRazzModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Abbrechen</button>
+        <button id="btnConfirmNewRazz" onclick="confirmCreateNewRazz()" class="px-4 py-2 rounded-xl gb-green text-white text-xs font-bold hover:bg-emerald-900">Leeres Razz erstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE (window.pageVault compliant, <64KB JSON)
+    // =========================================================================
+    function createStarterSlots(count) {
+      const demoAssignments = [
+        { from: 1, to: 5, buyer: 'Markus Weber', paid: true },
+        { from: 6, to: 10, buyer: 'Philipp Klein', paid: true },
+        { from: 11, to: 14, buyer: 'Sabine Koch', paid: false },
+        { from: 15, to: 18, buyer: 'Lukas Meyer', paid: false },
+        { from: 19, to: 22, buyer: 'Jan Hoffmann', paid: true },
+        { from: 25, to: 27, buyer: 'Tim Becker', paid: false },
+        { from: 50, to: 54, buyer: 'Philipp Klein', paid: true }
+      ];
+      const slots = [];
+      for (let i = 1; i <= count; i++) {
+        let buyer = '';
+        let paid = false;
+        for (const d of demoAssignments) {
+          if (i >= d.from && i <= d.to) {
+            buyer = d.buyer;
+            paid = d.paid;
+            break;
+          }
+        }
+        slots.push({ id: 'slot-' + i, num: i, buyer: buyer, paid: paid });
+      }
+      return slots;
+    }
+
+    const DEFAULT_STATE = {
+      schemaVersion: 1,
+      activeTab: 'setup',
+      timezone: 'Europe/Berlin',
+      openRouterModel: 'google/gemini-2.5-flash',
+      config: {
+        title: 'Packer Treasure Box #14 – Signierter Mini-Helm & Jersey',
+        slotCount: 60,
+        slotPrice: 5,
+        winnerRank: 7,
+        paypalInfo: 'paypal.me/PackerTreasureBox (Freunde & Familie, ohne Verwendungszweck)',
+        paymentTracking: true,
+        poolMode: 'all',
+        minDiceSum: 2
+      },
+      slots: createStarterSlots(60),
+      draw: {
+        die1: null,
+        die2: null,
+        targetRounds: 0,
+        currentRound: 0,
+        diceRolledAt: '',
+        completedAt: '',
+        order: [],
+        logs: []
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let selectedScreenshots = [];
+    let openRouterApiKeyMemory = '';
+    let autoShuffleTimer = null;
+    let isRollingDice = false;
+
+    // Video Recording runtime variables (never persisted to pageVault)
+    let activeMediaRecorder = null;
+    let activeMediaStream = null;
+    let recordedChunks = [];
+    let recordedBlob = null;
+    let recordedBlobUrl = '';
+    let recordingStartTime = 0;
+    let recordingMode = ''; // 'canvas' or 'screen'
+
+    function migrateState(raw) {
+      if (!raw || typeof raw !== 'object') {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      const next = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (raw.activeTab) next.activeTab = raw.activeTab;
+      if (raw.timezone) next.timezone = raw.timezone;
+      if (raw.openRouterModel) next.openRouterModel = raw.openRouterModel;
+      if (raw.config && typeof raw.config === 'object') {
+        next.config = Object.assign({}, next.config, raw.config);
+      }
+      const count = Math.max(2, Math.min(500, parseInt(next.config.slotCount, 10) || 60));
+      next.config.slotCount = count;
+      if (Array.isArray(raw.slots) && raw.slots.length > 0) {
+        const byNum = {};
+        raw.slots.forEach(s => {
+          if (s && typeof s.num === 'number') byNum[s.num] = s;
+        });
+        next.slots = [];
+        for (let i = 1; i <= count; i++) {
+          const existing = byNum[i];
+          next.slots.push({
+            id: 'slot-' + i,
+            num: i,
+            buyer: existing && typeof existing.buyer === 'string' ? existing.buyer : '',
+            paid: Boolean(existing && existing.paid)
+          });
+        }
+      }
+      if (raw.draw && typeof raw.draw === 'object') {
+        next.draw = Object.assign({}, next.draw, raw.draw);
+        if (!Array.isArray(next.draw.order)) next.draw.order = [];
+        if (!Array.isArray(next.draw.logs)) next.draw.logs = [];
+      }
+      ensureDrawOrderInitialized(next);
+      return next;
+    }
+
+    function ensureDrawOrderInitialized(targetState) {
+      const s = targetState || state;
+      const validNums = getEligibleSlotNumbers(s);
+      if (!Array.isArray(s.draw.order) || s.draw.order.length !== validNums.length) {
+        s.draw.order = validNums.slice();
+      }
+    }
+
+    function getEligibleSlotNumbers(targetState) {
+      const s = targetState || state;
+      if (s.config.poolMode === 'taken') {
+        const taken = s.slots.filter(sl => sl.buyer.trim() !== '').map(sl => sl.num);
+        return taken.length > 0 ? taken : s.slots.map(sl => sl.num);
+      }
+      return s.slots.map(sl => sl.num);
+    }
+
+    function persistUserAction() {
+      const cleanCopy = {
+        schemaVersion: 1,
+        activeTab: state.activeTab,
+        timezone: state.timezone,
+        openRouterModel: state.openRouterModel,
+        config: state.config,
+        slots: state.slots,
+        draw: state.draw
+      };
+      try {
+        window.pageVault?.save('app.state', cleanCopy).catch(() => {});
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // WORLD CLOCK & FORMATTING HELPERS
+    // =========================================================================
+    function formatNow(includeTenths) {
+      const now = new Date();
+      try {
+        const fmt = new Intl.DateTimeFormat('de-DE', {
+          timeZone: state.timezone || 'Europe/Berlin',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        const base = fmt.format(now).replace(',', ' •');
+        if (includeTenths) {
+          const tenths = Math.floor(now.getMilliseconds() / 100);
+          return base + '.' + tenths;
+        }
+        return base;
+      } catch (e) {
+        return now.toISOString().replace('T', ' ').slice(0, 19);
+      }
+    }
+
+    function getTimezoneShortLabel() {
+      if (state.timezone === 'UTC') return 'UTC';
+      if (state.timezone === 'Asia/Bangkok') return 'ICT';
+      return 'MEZ/MESZ';
+    }
+
+    function formatEuro(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function showToast(msg, tone) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg = tone === 'error' ? 'bg-red-700' : tone === 'warn' ? 'bg-amber-600' : 'bg-[#203731]';
+      el.className = bg + ' text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg border border-white/15 transition-opacity duration-300';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 320);
+      }, 2800);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (!text) {
+        showToast('Kein Text zum Kopieren vorhanden.', 'warn');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || 'In die Zwischenablage kopiert!');
+        }).catch(() => fallbackExecCopy(text, successMsg));
+      } else {
+        fallbackExecCopy(text, successMsg);
+      }
+    }
+
+    function fallbackExecCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'In die Zwischenablage kopiert!');
+      } catch (err) {
+        showToast('Kopieren fehlgeschlagen – bitte manuell markieren.', 'error');
+      }
+      ta.remove();
+    }
+
+    function copyTextFromField(fieldId, msg) {
+      const el = document.getElementById(fieldId);
+      if (el) copyToClipboard(el.value, msg);
+    }
+
+    // =========================================================================
+    // NAVIGATION & CONFIG HANDLERS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      renderTabs();
+      renderAll();
+      persistUserAction();
+    }
+
+    function handleTimezoneChange(tz) {
+      state.timezone = tz;
+      updateLiveClockDOM();
+      persistUserAction();
+    }
+
+    function updateConfigFromInputs() {
+      const titleEl = document.getElementById('inputRazzTitle');
+      const countEl = document.getElementById('inputSlotCount');
+      const priceEl = document.getElementById('inputSlotPrice');
+      const rankEl = document.getElementById('inputWinnerRank');
+      const ppEl = document.getElementById('inputPaypalInfo');
+
+      state.config.title = titleEl.value || 'Packer Treasure Box Razz';
+      const newCount = Math.max(2, Math.min(500, parseInt(countEl.value, 10) || 60));
+      const newPrice = Math.max(0.1, parseFloat(priceEl.value) || 5);
+      const maxValidRank = state.config.poolMode === 'taken'
+        ? Math.max(1, getEligibleSlotNumbers().length)
+        : newCount;
+      const newRank = Math.max(1, Math.min(maxValidRank, parseInt(rankEl.value, 10) || 1));
+
+      state.config.slotPrice = newPrice;
+      state.config.winnerRank = newRank;
+      state.config.paypalInfo = ppEl.value || '';
+
+      if (newCount !== state.slots.length) {
+        if (newCount > state.slots.length) {
+          for (let i = state.slots.length + 1; i <= newCount; i++) {
+            state.slots.push({ id: 'slot-' + i, num: i, buyer: '', paid: false });
+          }
+        } else {
+          state.slots = state.slots.slice(0, newCount);
+        }
+        state.config.slotCount = newCount;
+        resetDrawStateInternal();
+      }
+
+      renderKPIs();
+      renderPaymentSection();
+      renderSlotsList();
+      renderDrawView();
+      persistUserAction();
+    }
+
+    function togglePaymentTrackingChange(checked) {
+      state.config.paymentTracking = Boolean(checked);
+      renderAll();
+      persistUserAction();
+    }
+
+    function openNewRazzModal() {
+      document.getElementById('newRazzModal').classList.remove('hidden');
+    }
+
+    function closeNewRazzModal() {
+      document.getElementById('newRazzModal').classList.add('hidden');
+    }
+
+    function confirmCreateNewRazz() {
+      const title = document.getElementById('modalTitle').value.trim() || 'Packer Treasure Box';
+      const count = Math.max(2, Math.min(500, parseInt(document.getElementById('modalCount').value, 10) || 60));
+      const price = Math.max(0.5, parseFloat(document.getElementById('modalPrice').value) || 5);
+      const rank = Math.max(1, Math.min(count, parseInt(document.getElementById('modalWinnerRank').value, 10) || 1));
+
+      state.config.title = title;
+      state.config.slotCount = count;
+      state.config.slotPrice = price;
+      state.config.winnerRank = rank;
+      state.slots = [];
+      for (let i = 1; i <= count; i++) {
+        state.slots.push({ id: 'slot-' + i, num: i, buyer: '', paid: false });
+      }
+      resetDrawStateInternal();
+      closeNewRazzModal();
+      syncConfigInputs();
+      renderAll();
+      persistUserAction();
+      showToast('Neues leeres Razz angelegt (' + count + ' Lose).');
+    }
+
+    function fillFullDemoRazz() {
+      const names = [
+        'Markus Weber', 'Philipp Klein', 'Sabine Koch', 'Lukas Meyer',
+        'Jan Hoffmann', 'Tim Becker', 'Daniel Schäfer', 'Patrick Braun',
+        'Christian Wolf', 'Julia Neumann', 'Stefan Zimmermann', 'Tobias Krüger'
+      ];
+      state.slots.forEach((sl, idx) => {
+        const person = names[Math.floor(idx / 5) % names.length];
+        sl.buyer = person;
+        sl.paid = (idx % 15 !== 10 && idx % 15 !== 11 && idx % 15 !== 12);
+      });
+      resetDrawStateInternal();
+      renderAll();
+      persistUserAction();
+      showToast('Alle ' + state.config.slotCount + ' Lose mit Demo-Teilnehmern gefüllt!');
+    }
+
+    // =========================================================================
+    // SLOT ASSIGNMENT & SMART FACEBOOK COMMENT PARSER
+    // =========================================================================
+    function parseSlotSpecification(specStr, maxSlot) {
+      const clean = specStr.trim();
+      if (!clean) return { mode: 'none', nums: [], count: 0 };
+
+      // Check if it's purely a single integer without range markers:
+      // Careful: "5" in manual box could mean quantity 5 OR slot #5.
+      // Convention: "#5" or "Nr 5" = explicit slot 5; "50-54" or "12, 14" = explicit slots; plain single number <= 15 when free slots exist -> if prefixed with # it's slot, else let's check!
+      if (/^#\d+$/.test(clean) || /^nr\.?\s*\d+$/i.test(clean)) {
+        const n = parseInt(clean.replace(/\D/g, ''), 10);
+        return (n >= 1 && n <= maxSlot) ? { mode: 'explicit', nums: [n], count: 0 } : { mode: 'none', nums: [], count: 0 };
+      }
+
+      if (clean.includes('-') || clean.includes(',') || clean.includes('&') || clean.includes('+') || /\d+\s+und\s+\d+/i.test(clean)) {
+        const nums = extractExplicitNumbersAndRanges(clean, maxSlot);
+        return { mode: 'explicit', nums: nums, count: 0 };
+      }
+
+      const singleInt = parseInt(clean, 10);
+      if (!isNaN(singleInt) && String(singleInt) === clean) {
+        return { mode: 'count', nums: [], count: singleInt };
+      }
+
+      const nums = extractExplicitNumbersAndRanges(clean, maxSlot);
+      if (nums.length > 0) return { mode: 'explicit', nums: nums, count: 0 };
+      return { mode: 'none', nums: [], count: 0 };
+    }
+
+    function extractExplicitNumbersAndRanges(text, maxSlot) {
+      const result = [];
+      const seen = new Set();
+      const rangeRegex = /(\d{1,3})\s*(?:-|–|—|bis)\s*(\d{1,3})/gi;
+      let working = text;
+      let match;
+      while ((match = rangeRegex.exec(text)) !== null) {
+        const a = parseInt(match[1], 10);
+        const b = parseInt(match[2], 10);
+        const start = Math.min(a, b);
+        const end = Math.max(a, b);
+        if (end - start <= 200) {
+          for (let n = start; n <= end; n++) {
+            if (n >= 1 && n <= maxSlot && !seen.has(n)) {
+              seen.add(n);
+              result.push(n);
+            }
+          }
+        }
+        working = working.replace(match[0], ' ');
+      }
+      const singleMatches = working.match(/\b\d{1,3}\b/g) || [];
+      singleMatches.forEach(tok => {
+        const n = parseInt(tok, 10);
+        if (n >= 1 && n <= maxSlot && !seen.has(n)) {
+          seen.add(n);
+          result.push(n);
+        }
+      });
+      return result;
+    }
+
+    function assignRequestToSlots(buyerName, explicitNums, randomCount, workingSlots) {
+      const name = buyerName.trim().replace(/^@+/, '');
+      if (!name) return { assigned: [], conflicts: [] };
+      const assigned = [];
+      const conflicts = [];
+
+      if (explicitNums && explicitNums.length > 0) {
+        explicitNums.forEach(num => {
+          const slot = workingSlots.find(s => s.num === num);
+          if (!slot) return;
+          if (!slot.buyer || slot.buyer.toLowerCase() === name.toLowerCase()) {
+            slot.buyer = name;
+            assigned.push(num);
+          } else {
+            // Fall back to next free slot or record conflict
+            conflicts.push(num);
+          }
+        });
+      }
+
+      if (randomCount && randomCount > 0) {
+        let remaining = randomCount;
+        for (const slot of workingSlots) {
+          if (remaining <= 0) break;
+          if (!slot.buyer) {
+            slot.buyer = name;
+            assigned.push(slot.num);
+            remaining--;
+          }
+        }
+      }
+
+      return { assigned, conflicts };
+    }
+
+    function handleManualAssign() {
+      const nameEl = document.getElementById('manualBuyerName');
+      const specEl = document.getElementById('manualSlotsSpec');
+      const name = nameEl.value.trim();
+      const spec = specEl.value.trim();
+
+      if (!name || !spec) {
+        showToast('Bitte Name und Losnummern (z. B. 50-54) oder Anzahl (z. B. 5) eingeben.', 'warn');
+        return;
+      }
+
+      const parsed = parseSlotSpecification(spec, state.config.slotCount);
+      let res;
+      if (parsed.mode === 'explicit') {
+        res = assignRequestToSlots(name, parsed.nums, 0, state.slots);
+      } else if (parsed.mode === 'count') {
+        res = assignRequestToSlots(name, [], parsed.count, state.slots);
+      } else {
+        showToast('Eingabe konnte nicht als Losnummer oder Anzahl erkannt werden.', 'warn');
+        return;
+      }
+
+      if (res.assigned.length > 0) {
+        nameEl.value = '';
+        specEl.value = '';
+        resetDrawStateInternal();
+        renderAll();
+        persistUserAction();
+        const extra = res.conflicts.length > 0 ? ' (Bereits belegt: ' + res.conflicts.join(', ') + ')' : '';
+        showToast(name + ': Lose ' + formatCompactRanges(res.assigned) + ' zugewiesen!' + extra);
+      } else {
+        showToast('Keine freien Lose für diese Auswahl verfügbar.', 'error');
+      }
+    }
+
+    function parseFacebookCommentsText(rawText, maxSlot) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const filtered = lines.filter(l => !/^(gefällt mir|antworten|teilen|\d+\s*(std|min|sek|tage|wochen)|alle kommentare)/i.test(l));
+      const entries = [];
+
+      for (let i = 0; i < filtered.length; i++) {
+        const line = filtered[i];
+        let buyer = '';
+        let body = '';
+
+        const colonMatch = line.match(/^([A-Za-zÄÖÜäöüß0-9 ._-]{2,40})\s*[:\-–]\s*(.+)$/);
+        if (colonMatch && !/^\d/.test(colonMatch[1])) {
+          buyer = colonMatch[1].trim();
+          body = colonMatch[2].trim();
+        } else if (
+          i + 1 < filtered.length &&
+          !/\d/.test(line) &&
+          line.split(/\s+/).length <= 4 &&
+          /\d/.test(filtered[i + 1])
+        ) {
+          // Typical multi-line Facebook copy-paste where Line 1 = Author Name, Line 2 = Comment text
+          buyer = line;
+          body = filtered[i + 1];
+          i++;
+        } else {
+          // Single line like "Markus Weber 50-54" or "Sabine Koch ich nehme 5 lose"
+          const splitMatch = line.match(/^([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .'-]{1,35}?)\s+((?:ich\b|nehm|bitte|nr|los|\d).*)$/i);
+          if (splitMatch) {
+            buyer = splitMatch[1].trim();
+            body = splitMatch[2].trim();
+          }
+        }
+
+        if (!buyer || !body) continue;
+
+        // Determine whether body specifies quantity ("5 Lose", "nehme 4", "3 Stück", "5 random") vs explicit slot numbers ("50-54", "12, 13, 14")
+        const hasRange = /(\d{1,3})\s*(?:-|–|—|bis)\s*(\d{1,3})/i.test(body);
+        const qtyMatch = body.match(/(?:nehm[e]?\s*|bitte\s*|für mich\s*)?(\d{1,3})\s*(?:los|lose|stück|stk|spots?|random|freie|egal)/i)
+          || body.match(/(?:ich nehme|nehme)\s+(\d{1,3})\b/i);
+
+        if (!hasRange && qtyMatch && !/,/.test(body)) {
+          entries.push({ buyer, nums: [], count: parseInt(qtyMatch[1], 10) });
+        } else {
+          const explicit = extractExplicitNumbersAndRanges(body, maxSlot);
+          if (explicit.length > 0) {
+            entries.push({ buyer, nums: explicit, count: 0 });
+          }
+        }
+      }
+      return entries;
+    }
+
+    function insertSampleComments() {
+      const sample = [
+        'Tobias Krüger: Ich nehme 4 Lose',
+        'Julia Neumann: 35-38 bitte',
+        'Daniel Schäfer: nehme 3 Stück random',
+        'Patrick Braun: Nr. 55, 56, 57, 58',
+        'Christian Wolf: 59-60'
+      ].join('\n');
+      document.getElementById('commentPasteArea').value = sample;
+      parseAndApplyComments(false);
+    }
+
+    function parseAndApplyComments(commitToState) {
+      const raw = document.getElementById('commentPasteArea').value;
+      const previewBox = document.getElementById('parserPreviewBox');
+      if (!raw.trim()) {
+        showToast('Bitte zuerst Facebook-Kommentare in das Textfeld einfügen.', 'warn');
+        return;
+      }
+
+      const parsedEntries = parseFacebookCommentsText(raw, state.config.slotCount);
+      if (parsedEntries.length === 0) {
+        previewBox.classList.remove('hidden');
+        previewBox.innerHTML = '<div class="text-red-700 font-semibold">Keine eindeutigen Zuordnungen erkannt. Nutze z. B. „Name: 50-54“ oder „Name: Ich nehme 5 Lose“.</div>';
+        return;
+      }
+
+      const workingSlots = commitToState ? state.slots : JSON.parse(JSON.stringify(state.slots));
+      const summaryLines = [];
+      let totalAssigned = 0;
+
+      parsedEntries.forEach(entry => {
+        const res = assignRequestToSlots(entry.buyer, entry.nums, entry.count, workingSlots);
+        totalAssigned += res.assigned.length;
+        const rangeText = res.assigned.length > 0 ? 'Lose ' + formatCompactRanges(res.assigned) : 'Keine freien Lose';
+        const conflictText = res.conflicts.length > 0 ? ' (Konflikt bei Nr. ' + res.conflicts.join(', ') + ')' : '';
+        summaryLines.push('<div><strong>' + escapeHtml(entry.buyer) + '</strong> → ' + escapeHtml(rangeText + conflictText) + '</div>');
+      });
+
+      previewBox.classList.remove('hidden');
+      previewBox.innerHTML =
+        '<div class="font-bold text-[#203731] mb-1">' +
+        (commitToState ? 'Übernommen (' : 'Vorschau (') +
+        totalAssigned + ' Lose erkannt):</div>' +
+        summaryLines.join('');
+
+      if (commitToState) {
+        document.getElementById('commentPasteArea').value = '';
+        resetDrawStateInternal();
+        renderAll();
+        persistUserAction();
+        showToast(totalAssigned + ' Lose aus Kommentaren übernommen!');
+      }
+    }
+
+    // =========================================================================
+    // OPENROUTER VISION SCREENSHOT IMPORT
+    // =========================================================================
+    function updateOpenRouterSettings() {
+      openRouterApiKeyMemory = document.getElementById('inputOpenRouterKey').value.trim();
+      state.openRouterModel = document.getElementById('selectVisionModel').value;
+      persistUserAction();
+    }
+
+    function handleScreenshotsSelected(event) {
+      const files = Array.from(event.target.files || []);
+      selectedScreenshots = files;
+      const lbl = document.getElementById('screenshotCountLabel');
+      lbl.textContent = files.length > 0
+        ? files.length + ' Screenshot(s) ausgewählt'
+        : 'Screenshots auswählen (Mehrfachauswahl)';
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function analyzeScreenshotsWithAI() {
+      const statusBox = document.getElementById('screenshotStatusBox');
+      const apiKey = document.getElementById('inputOpenRouterKey').value.trim() || openRouterApiKeyMemory;
+      if (!apiKey) {
+        statusBox.className = 'rounded-xl p-3 text-xs border bg-amber-50 border-amber-300 text-amber-900';
+        statusBox.textContent = 'Bitte gib deinen OpenRouter API-Key ein (oder nutze oben kostenlos Variante A per Copy & Paste).';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+      if (selectedScreenshots.length === 0) {
+        statusBox.className = 'rounded-xl p-3 text-xs border bg-amber-50 border-amber-300 text-amber-900';
+        statusBox.textContent = 'Bitte zuerst mindestens einen Facebook-Kommentar-Screenshot auswählen.';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+
+      statusBox.className = 'rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900';
+      statusBox.textContent = 'Analysiere ' + selectedScreenshots.length + ' Screenshot(s) über OpenRouter Vision...';
+      statusBox.classList.remove('hidden');
+
+      try {
+        const contentParts = [
+          {
+            type: 'text',
+            text:
+              'Extrahiere alle Los-Käufe aus diesen Facebook-Kommentar-Screenshots für ein Razz mit maximal ' +
+              state.config.slotCount +
+              ' Losen. Antworte AUSSCHLIESSLICH mit validem JSON im Format: {"entries":[{"buyer":"Vorname Nachname","explicit_numbers":[50,51,52],"random_count":0}]}. Wenn jemand z.B. "Ich nehme 5 Lose" ohne feste Nummern schreibt, setze explicit_numbers auf [] und random_count auf 5.'
+          }
+        ];
+
+        for (const file of selectedScreenshots.slice(0, 6)) {
+          const dataUrl = await fileToDataUrl(file);
+          contentParts.push({
+            type: 'image_url',
+            image_url: { url: dataUrl }
+          });
+        }
+
+        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify({
+            model: state.openRouterModel || 'google/gemini-2.5-flash',
+            messages: [{ role: 'user', content: contentParts }],
+            temperature: 0.1
+          })
+        }).catch(netErr => {
+          throw new Error('Netzwerkfehler zu OpenRouter: ' + netErr.message);
+        });
+
+        if (!response.ok) {
+          throw new Error('OpenRouter HTTP ' + response.status);
+        }
+
+        const data = await response.json();
+        const rawReply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+        const jsonMatch = rawReply.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          throw new Error('Keine strukturierte JSON-Liste in der KI-Antwort gefunden.');
+        }
+
+        const parsed = JSON.parse(jsonMatch[0]);
+        const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+        let assignedCount = 0;
+        entries.forEach(item => {
+          const nums = Array.isArray(item.explicit_numbers)
+            ? item.explicit_numbers.map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= state.config.slotCount)
+            : [];
+          const cnt = parseInt(item.random_count, 10) || 0;
+          const res = assignRequestToSlots(String(item.buyer || ''), nums, cnt, state.slots);
+          assignedCount += res.assigned.length;
+        });
+
+        resetDrawStateInternal();
+        renderAll();
+        persistUserAction();
+        statusBox.className = 'rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold';
+        statusBox.textContent = 'Erfolgreich ausgewertet: ' + entries.length + ' Kommentare erkannt, ' + assignedCount + ' Lose zugewiesen!';
+        showToast(assignedCount + ' Lose aus Screenshots importiert!');
+      } catch (err) {
+        statusBox.className = 'rounded-xl p-3 text-xs border bg-red-50 border-red-300 text-red-800';
+        statusBox.textContent = 'Screenshot-Auswertung fehlgeschlagen: ' + (err && err.message ? err.message : 'Unbekannter Fehler');
+      }
+    }
+
+    // =========================================================================
+    // SLOT & PAYMENT MANAGEMENT
+    // =========================================================================
+    function toggleBuyerPaid(encodedName) {
+      const buyerName = decodeURIComponent(encodedName);
+      const matching = state.slots.filter(s => s.buyer.toLowerCase() === buyerName.toLowerCase());
+      if (matching.length === 0) return;
+      const allPaidNow = matching.every(s => s.paid);
+      matching.forEach(s => { s.paid = !allPaidNow; });
+      renderAll();
+      persistUserAction();
+    }
+
+    function toggleSingleSlotPaid(slotNum) {
+      const sl = state.slots.find(s => s.num === slotNum);
+      if (!sl || !sl.buyer) return;
+      sl.paid = !sl.paid;
+      renderAll();
+      persistUserAction();
+    }
+
+    function markAllBuyersPaid() {
+      state.slots.forEach(s => {
+        if (s.buyer.trim() !== '') s.paid = true;
+      });
+      renderAll();
+      persistUserAction();
+      showToast('Alle belegten Lose als bezahlt markiert!');
+    }
+
+    function clearSingleSlot(slotNum) {
+      const sl = state.slots.find(s => s.num === slotNum);
+      if (!sl) return;
+      sl.buyer = '';
+      sl.paid = false;
+      resetDrawStateInternal();
+      renderAll();
+      persistUserAction();
+    }
+
+    function inlineEditSlotBuyer(slotNum, newValue) {
+      const sl = state.slots.find(s => s.num === slotNum);
+      if (!sl) return;
+      sl.buyer = newValue.trim();
+      if (!sl.buyer) sl.paid = false;
+      resetDrawStateInternal();
+      renderKPIs();
+      renderPaymentSection();
+      renderDrawView();
+      persistUserAction();
+    }
+
+    function getAggregatedBuyers() {
+      const map = new Map();
+      state.slots.forEach(sl => {
+        const name = sl.buyer.trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { name: name, nums: [], paidCount: 0 });
+        }
+        const rec = map.get(key);
+        rec.nums.push(sl.num);
+        if (sl.paid) rec.paidCount++;
+      });
+      return Array.from(map.values()).map(b => ({
+        name: b.name,
+        nums: b.nums,
+        count: b.nums.length,
+        amount: b.nums.length * state.config.slotPrice,
+        allPaid: b.paidCount === b.nums.length
+      }));
+    }
+
+    function formatCompactRanges(nums) {
+      if (!nums || nums.length === 0) return '';
+      const sorted = nums.slice().sort((a, b) => a - b);
+      const parts = [];
+      let start = sorted[0];
+      let prev = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === prev + 1) {
+          prev = sorted[i];
+        } else {
+          parts.push(start === prev ? String(start) : start + '–' + prev);
+          start = sorted[i];
+          prev = sorted[i];
+        }
+      }
+      parts.push(start === prev ? String(start) : start + '–' + prev);
+      return parts.join(', ');
+    }
+
+    function copyFormattedSlotList() {
+      const lines = [
+        '🏈 ' + state.config.title,
+        '💰 ' + state.config.slotCount + ' Lose à ' + formatEuro(state.config.slotPrice) + ' | Gewinner-Position: Platz #' + state.config.winnerRank,
+        ''
+      ];
+      state.slots.forEach(sl => {
+        const check = state.config.paymentTracking && sl.buyer ? (sl.paid ? ' ✅' : ' ⏳') : '';
+        lines.push(String(sl.num).padStart(2, '0') + '. ' + (sl.buyer || '— frei —') + check);
+      });
+      copyToClipboard(lines.join('\n'), 'Komplette Losliste für Facebook kopiert!');
+    }
+
+    // =========================================================================
+    // DICE, CRYPTO FISHER-YATES SHUFFLE & AUDIT LOG
+    // =========================================================================
+    function cryptoRandomInt(maxExclusive) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return arr[0] % maxExclusive;
+    }
+
+    function cryptoShuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = cryptoRandomInt(i + 1);
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function resetDrawStateInternal() {
+      if (autoShuffleTimer) {
+        clearInterval(autoShuffleTimer);
+        autoShuffleTimer = null;
+      }
+      state.draw = {
+        die1: null,
+        die2: null,
+        targetRounds: 0,
+        currentRound: 0,
+        diceRolledAt: '',
+        completedAt: '',
+        order: getEligibleSlotNumbers(),
+        logs: []
+      };
+    }
+
+    function resetDrawOnly() {
+      resetDrawStateInternal();
+      renderDrawView();
+      renderKPIs();
+      persistUserAction();
+      showToast('Würfel & Misch-Liste auf chronologische Startreihenfolge zurückgesetzt.');
+    }
+
+    function handleDrawRuleChange() {
+      state.config.poolMode = document.getElementById('selectPoolMode').value;
+      state.config.minDiceSum = parseInt(document.getElementById('selectMinDice').value, 10) || 2;
+      const maxPool = getEligibleSlotNumbers().length;
+      if (state.config.winnerRank > maxPool) {
+        state.config.winnerRank = Math.max(1, maxPool);
+        document.getElementById('inputWinnerRank').value = state.config.winnerRank;
+      }
+      resetDrawStateInternal();
+      renderAll();
+      persistUserAction();
+    }
+
+    function rollTwoDice() {
+      if (isRollingDice) return;
+      if (state.draw.targetRounds > 0 && state.draw.currentRound > 0) {
+        showToast('Auslosung läuft bereits. Klicke oben rechts auf „Auslosung zurücksetzen“ für einen neuen Lauf.', 'warn');
+        return;
+      }
+
+      const eligible = getEligibleSlotNumbers();
+      if (eligible.length < 2) {
+        showToast('Mindestens 2 Lose im Pool erforderlich!', 'warn');
+        return;
+      }
+
+      isRollingDice = true;
+      const d1Box = document.getElementById('dieBox1');
+      const d2Box = document.getElementById('dieBox2');
+      d1Box.classList.add('dice-rolling');
+      d2Box.classList.add('dice-rolling');
+
+      let ticks = 0;
+      const anim = setInterval(() => {
+        ticks++;
+        d1Box.textContent = String(cryptoRandomInt(6) + 1);
+        d2Box.textContent = String(cryptoRandomInt(6) + 1);
+        if (ticks >= 10) {
+          clearInterval(anim);
+          d1Box.classList.remove('dice-rolling');
+          d2Box.classList.remove('dice-rolling');
+          finalizeDiceRoll();
+          isRollingDice = false;
+        }
+      }, 65);
+    }
+
+    function finalizeDiceRoll() {
+      const minSum = state.config.minDiceSum || 2;
+      let d1 = 1;
+      let d2 = 1;
+      let rerolls = 0;
+      do {
+        d1 = cryptoRandomInt(6) + 1;
+        d2 = cryptoRandomInt(6) + 1;
+        if (d1 + d2 < minSum) rerolls++;
+      } while (d1 + d2 < minSum && rerolls < 25);
+
+      const sum = d1 + d2;
+      const ts = formatNow(false) + ' ' + getTimezoneShortLabel();
+      state.draw.die1 = d1;
+      state.draw.die2 = d2;
+      state.draw.targetRounds = sum;
+      state.draw.currentRound = 0;
+      state.draw.diceRolledAt = ts;
+      state.draw.completedAt = '';
+      state.draw.order = getEligibleSlotNumbers();
+      state.draw.logs = [
+        '[' + ts + '] Würfelwurf: ' + d1 + ' + ' + d2 + ' = ' + sum + ' Misch-Runden' + (rerolls > 0 ? ' (' + rerolls + 'x Auto-Reroll < ' + minSum + ')' : '')
+      ];
+
+      renderDrawView();
+      renderKPIs();
+      persistUserAction();
+      showToast('Gewürfelt: ' + d1 + ' + ' + d2 + ' = ' + sum + ' Runden!');
+    }
+
+    function runSingleShuffleStep() {
+      if (state.draw.targetRounds <= 0) {
+        showToast('Bitte zuerst würfeln (Schritt 1)!', 'warn');
+        return;
+      }
+      if (state.draw.currentRound >= state.draw.targetRounds) {
+        showToast('Alle ' + state.draw.targetRounds + ' Misch-Runden sind bereits abgeschlossen!', 'warn');
+        return;
+      }
+
+      state.draw.order = cryptoShuffleArray(state.draw.order);
+      state.draw.currentRound += 1;
+      const ts = formatNow(true) + ' ' + getTimezoneShortLabel();
+      const rankIdx = Math.min(state.config.winnerRank, state.draw.order.length) - 1;
+      const slotAtRankNum = state.draw.order[rankIdx];
+      const slotObj = state.slots.find(s => s.num === slotAtRankNum);
+      const leaderLabel = (slotObj && slotObj.buyer ? slotObj.buyer : 'Freilos') + ' (Los #' + slotAtRankNum + ')';
+
+      if (state.draw.currentRound === state.draw.targetRounds) {
+        state.draw.completedAt = ts;
+        state.draw.logs.push('[' + ts + '] FINALE Runde ' + state.draw.currentRound + '/' + state.draw.targetRounds + ' → GEWINNER Platz #' + (rankIdx + 1) + ': ' + leaderLabel);
+        triggerWinnerConfetti();
+      } else {
+        state.draw.logs.push('[' + ts + '] Runde ' + state.draw.currentRound + '/' + state.draw.targetRounds + ' gemischt (Platz #' + (rankIdx + 1) + ': ' + leaderLabel + ')');
+      }
+
+      renderDrawView();
+      renderKPIs();
+      persistUserAction();
+    }
+
+    function runAutoAllShuffles() {
+      if (state.draw.targetRounds <= 0) {
+        showToast('Bitte zuerst mit den 2 Würfeln würfeln!', 'warn');
+        return;
+      }
+      if (state.draw.currentRound >= state.draw.targetRounds) {
+        showToast('Auslosung ist bereits fertig.', 'warn');
+        return;
+      }
+      if (autoShuffleTimer) return;
+
+      runSingleShuffleStep();
+      if (state.draw.currentRound >= state.draw.targetRounds) return;
+
+      autoShuffleTimer = setInterval(() => {
+        if (state.draw.currentRound >= state.draw.targetRounds) {
+          clearInterval(autoShuffleTimer);
+          autoShuffleTimer = null;
+          return;
+        }
+        runSingleShuffleStep();
+        if (state.draw.currentRound >= state.draw.targetRounds) {
+          clearInterval(autoShuffleTimer);
+          autoShuffleTimer = null;
+        }
+      }, 1050);
+    }
+
+    function triggerWinnerConfetti() {
+      if (typeof confetti === 'function') {
+        try {
+          confetti({
+            particleCount: 90,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#203731', '#FFB612', '#ffffff']
+          });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // FACEBOOK LIVE CHECK-IN POST TEMPLATES
+    // =========================================================================
+    function copyFacebookStatusPost(stepNum) {
+      const ts = formatNow(false) + ' (' + getTimezoneShortLabel() + ')';
+      let text = '';
+
+      if (stepNum === 1) {
+        const pp = state.config.paypalInfo ? '\n👉 PayPal: ' + state.config.paypalInfo : '';
+        text = '🛑 RAZZ GESCHLOSSEN (' + ts + ')!\n' +
+          'Danke euch allen für ' + state.config.title + '! Bitte überweist jetzt euren Anteil (' +
+          formatEuro(state.config.slotPrice) + ' je Los).' + pp +
+          '\nSobald alles da ist, gehe ich hier mit Video & Weltzeituhr rein! 🧀🏈';
+      } else if (stepNum === 2) {
+        text = '🟢 LIVE-START (' + ts + ')!\n' +
+          'Alle Zahlungen sind bestätigt – vielen Dank für die schnelle Abwicklung! ' +
+          'Ich starte jetzt die Videoaufzeichnung und würfle die Misch-Runden aus. Gewinner ist Platz #' +
+          state.config.winnerRank + ' nach der letzten Runde. Viel Glück allen! 🎲🧀';
+      } else if (stepNum === 3) {
+        if (!state.draw.targetRounds) {
+          showToast('Noch nicht gewürfelt – würfle zuerst für Post 3!', 'warn');
+          return;
+        }
+        text = '🎲 WÜRFEL SIND GEFALLEN (' + state.draw.diceRolledAt + '):\n' +
+          'Augenzahl: ' + state.draw.die1 + ' + ' + state.draw.die2 + ' = ' + state.draw.targetRounds +
+          ' Durchgänge! Ich mische die Liste jetzt ' + state.draw.targetRounds + 'x durch.';
+      } else if (stepNum === 4) {
+        const isDone = state.draw.targetRounds > 0 && state.draw.currentRound >= state.draw.targetRounds;
+        const rankIdx = Math.min(state.config.winnerRank, state.draw.order.length) - 1;
+        const winSlotNum = state.draw.order[rankIdx];
+        const winSlot = state.slots.find(s => s.num === winSlotNum);
+        const winName = winSlot && winSlot.buyer ? '@' + winSlot.buyer : 'Freilos #' + winSlotNum;
+        text = '🏆 ERGEBNIS — ' + state.config.title + ' (' + (state.draw.completedAt || ts) + ')\n' +
+          'Nach ' + (isDone ? state.draw.targetRounds : '—') + ' Misch-Runden (' +
+          (state.draw.die1 || '?') + '+' + (state.draw.die2 || '?') + ') steht unser Gewinner auf Platz #' +
+          (rankIdx + 1) + ' fest:\n\n' +
+          '🎉 Herzlichen Glückwunsch ' + winName + ' (Los #' + winSlotNum + ')! 🧀🏈\n' +
+          '📹 Das komplette ungeschnittene Beweisvideo mit Weltzeituhr lade ich direkt hier drunter hoch!';
+      }
+
+      copyToClipboard(text, 'Facebook-Post #' + stepNum + ' kopiert!');
+    }
+
+    // =========================================================================
+    // LIVE BROADCAST CANVAS & DUAL VIDEO RECORDER (MOBILE + DESKTOP)
+    // =========================================================================
+    function drawBroadcastFrame() {
+      const canvas = document.getElementById('broadcastCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Background
+      ctx.fillStyle = '#12221d';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top Header Bar
+      ctx.fillStyle = '#203731';
+      ctx.fillRect(0, 0, W, 74);
+      ctx.fillStyle = '#FFB612';
+      ctx.fillRect(0, 72, W, 4);
+
+      // Brand Badge
+      ctx.fillStyle = '#FFB612';
+      ctx.beginPath();
+      ctx.roundRect(18, 15, 44, 44, 10);
+      ctx.fill();
+      ctx.fillStyle = '#203731';
+      ctx.font = '800 24px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('G', 40, 45);
+
+      // Title & Winner Rule
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 19px Inter, sans-serif';
+      const titleShort = state.config.title.length > 44 ? state.config.title.slice(0, 43) + '…' : state.config.title;
+      ctx.fillText(titleShort, 74, 35);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.fillText(
+        'Pool: ' + state.draw.order.length + ' Lose  |  Gewinner-Position: Platz #' + state.config.winnerRank,
+        74,
+        56
+      );
+
+      // World Clock Box (Top Right)
+      ctx.fillStyle = '#0c1714';
+      ctx.beginPath();
+      ctx.roundRect(W - 295, 12, 277, 50, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#FFB612';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFB612';
+      ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(formatNow(true), W - 28, 36);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('OFFIZIELLE WELTZEIT (' + getTimezoneShortLabel() + ')', W - 28, 53);
+
+      // Left Status Column (Dice + Round Progress)
+      ctx.fillStyle = '#1a3029';
+      ctx.beginPath();
+      ctx.roundRect(18, 92, 250, H - 110, 14);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '700 12px Inter, sans-serif';
+      ctx.fillText('WÜRFEL (2W6)', 34, 118);
+
+      // Two Dice Boxes on Canvas
+      const d1Text = state.draw.die1 ? String(state.draw.die1) : '?';
+      const d2Text = state.draw.die2 ? String(state.draw.die2) : '?';
+
+      [0, 1].forEach(idx => {
+        const dx = 34 + idx * 80;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(dx, 130, 62, 62, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#FFB612';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#203731';
+        ctx.font = '800 30px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(idx === 0 ? d1Text : d2Text, dx + 31, 172);
+      });
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFB612';
+      ctx.font = '800 24px "JetBrains Mono", monospace';
+      const sumStr = state.draw.targetRounds > 0 ? '= ' + state.draw.targetRounds : '= —';
+      ctx.fillText(sumStr, 196, 170);
+
+      // Round Counter
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillText('MISCH-FORTSCHRITT', 34, 226);
+
+      const isFinal = state.draw.targetRounds > 0 && state.draw.currentRound >= state.draw.targetRounds;
+      ctx.fillStyle = isFinal ? '#FFB612' : '#ffffff';
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      const progText = state.draw.targetRounds > 0
+        ? 'Runde ' + state.draw.currentRound + ' / ' + state.draw.targetRounds
+        : 'Startliste';
+      ctx.fillText(progText, 34, 254);
+
+      // Progress Bar
+      ctx.fillStyle = '#0c1714';
+      ctx.beginPath();
+      ctx.roundRect(34, 268, 218, 12, 6);
+      ctx.fill();
+      if (state.draw.targetRounds > 0 && state.draw.currentRound > 0) {
+        const pct = Math.min(1, state.draw.currentRound / state.draw.targetRounds);
+        ctx.fillStyle = '#FFB612';
+        ctx.beginPath();
+        ctx.roundRect(34, 268, Math.max(12, 218 * pct), 12, 6);
+        ctx.fill();
+      }
+
+      // Winner Spotlight Box on Left Panel
+      const winRank = Math.min(state.config.winnerRank, Math.max(1, state.draw.order.length));
+      const currentRankSlotNum = state.draw.order[winRank - 1];
+      const currentRankSlot = state.slots.find(s => s.num === currentRankSlotNum);
+      const currentHolder = currentRankSlot && currentRankSlot.buyer ? currentRankSlot.buyer : '— frei —';
+
+      ctx.fillStyle = isFinal ? '#FFB612' : '#0f1f1a';
+      ctx.beginPath();
+      ctx.roundRect(30, 304, 226, 108, 12);
+      ctx.fill();
+
+      ctx.fillStyle = isFinal ? '#152621' : '#FFB612';
+      ctx.font = '800 11px Inter, sans-serif';
+      ctx.fillText(isFinal ? 'OFFIZIELLER GEWINNER (PLATZ #' + winRank + ')' : 'AKTUELL AUF PLATZ #' + winRank, 44, 328);
+
+      ctx.fillStyle = isFinal ? '#152621' : '#ffffff';
+      ctx.font = '800 18px Inter, sans-serif';
+      const holderTrim = currentHolder.length > 18 ? currentHolder.slice(0, 17) + '…' : currentHolder;
+      ctx.fillText(holderTrim, 44, 358);
+
+      ctx.fillStyle = isFinal ? '#203731' : '#94a3b8';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.fillText('Ursprungs-Los #' + (currentRankSlotNum || '—'), 44, 384);
+
+      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(42, 488, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fecaca';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        const secs = Math.floor((Date.now() - recordingStartTime) / 1000);
+        ctx.fillText('REC ' + String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0'), 56, 492);
+      }
+
+      // Right Panel: Multi-Column Live Ordered List (shows top 30 or window centered around winnerRank)
+      ctx.fillStyle = '#182c25';
+      ctx.beginPath();
+      ctx.roundRect(282, 92, W - 300, H - 110, 14);
+      ctx.fill();
+
+      const order = state.draw.order;
+      const maxVisible = 30;
+      let startIdx = 0;
+      if (order.length > maxVisible && winRank > 24) {
+        startIdx = Math.min(order.length - maxVisible, Math.max(0, winRank - 15));
+      }
+      const slice = order.slice(startIdx, startIdx + maxVisible);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '700 12px Inter, sans-serif';
+      const rangeHeader = order.length > maxVisible
+        ? 'LIVE-REIHENFOLGE (PLÄTZE ' + (startIdx + 1) + '–' + (startIdx + slice.length) + ' VON ' + order.length + ')'
+        : 'LIVE-REIHENFOLGE (ALLE ' + order.length + ' PLÄTZE)';
+      ctx.fillText(rangeHeader, 300, 116);
+
+      const cols = 2;
+      const rowsPerCol = 15;
+      const colW = (W - 336) / cols;
+      const rowH = 25;
+
+      slice.forEach((slotNum, idx) => {
+        const rank = startIdx + idx + 1;
+        const col = Math.floor(idx / rowsPerCol);
+        const row = idx % rowsPerCol;
+        const x = 300 + col * (colW + 10);
+        const y = 128 + row * (rowH + 1);
+        const isWinRow = rank === winRank;
+
+        ctx.fillStyle = isWinRow ? '#FFB612' : '#0f1d18';
+        ctx.beginPath();
+        ctx.roundRect(x, y, colW, rowH - 2, 5);
+        ctx.fill();
+
+        const sl = state.slots.find(s => s.num === slotNum);
+        const bName = sl && sl.buyer ? sl.buyer : '— frei —';
+        const trimmedName = bName.length > 18 ? bName.slice(0, 17) + '…' : bName;
+
+        ctx.fillStyle = isWinRow ? '#152621' : '#94a3b8';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText('#' + String(rank).padStart(2, '0'), x + 7, y + 16);
+
+        ctx.fillStyle = isWinRow ? '#152621' : '#f8fafc';
+        ctx.font = (isWinRow ? '800' : '600') + ' 12px Inter, sans-serif';
+        ctx.fillText(trimmedName, x + 40, y + 16);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isWinRow ? '#203731' : '#6ee7b7';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillText('[Los ' + slotNum + ']', x + colW - 7, y + 16);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    function selectSupportedMimeType() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const candidates = [
+        'video/webm;codecs=vp8',
+        'video/mp4',
+        'video/webm'
+      ];
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      }
+      return '';
+    }
+
+    function toggleCanvasRecording() {
+      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
+        stopActiveRecording();
+        return;
+      }
+
+      const canvas = document.getElementById('broadcastCanvas');
+      if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        showToast('Dein aktueller Browser unterstützt keine direkte Canvas-Videoaufzeichnung.', 'error');
+        return;
+      }
+
+      try {
+        drawBroadcastFrame();
+        const stream = canvas.captureStream(30);
+        startRecorderWithStream(stream, 'canvas');
+      } catch (err) {
+        showToast('Aufnahme konnte nicht gestartet werden: ' + err.message, 'error');
+      }
+    }
+
+    async function startDesktopScreenRecording() {
+      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
+        stopActiveRecording();
+        return;
+      }
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+        showToast('Tab-/Bildschirmaufnahme ist auf Smartphones blockiert – nutze den roten Button „In-App Video starten“!', 'warn');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        stream.getVideoTracks()[0].addEventListener('ended', () => {
+          if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
+            stopActiveRecording();
+          }
+        });
+        startRecorderWithStream(stream, 'screen');
+      } catch (err) {
+        showToast('Desktop-Aufnahme abgebrochen oder auf Mobilgerät nicht verfügbar. Nutze „In-App Video starten“.', 'warn');
+      }
+    }
+
+    function startRecorderWithStream(stream, mode) {
+      recordedChunks = [];
+      activeMediaStream = stream;
+      recordingMode = mode;
+      const mime = selectSupportedMimeType();
+      const options = mime ? { mimeType: mime } : {};
+      activeMediaRecorder = new MediaRecorder(stream, options);
+
+      activeMediaRecorder.ondataavailable = function (ev) {
+        if (ev.data && ev.data.size > 0) {
+          recordedChunks.push(ev.data);
+        }
+      };
+
+      activeMediaRecorder.onstop = function () {
+        const finalMime = activeMediaRecorder.mimeType || 'video/webm';
+        recordedBlob = new Blob(recordedChunks, { type: finalMime });
+        if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+        recordedBlobUrl = URL.createObjectURL(recordedBlob);
+
+        const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
+        const videoEl = document.getElementById('recordedVideoPreview');
+        const dlBtn = document.getElementById('btnDownloadVideo');
+        const box = document.getElementById('recordedVideoBox');
+        const meta = document.getElementById('recordedVideoMeta');
+
+        videoEl.src = recordedBlobUrl;
+        dlBtn.href = recordedBlobUrl;
+        dlBtn.download = 'packer-razz-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
+        meta.textContent = (recordedBlob.size / (1024 * 1024)).toFixed(2) + ' MB (' + ext.toUpperCase() + ')';
+        box.classList.remove('hidden');
+
+        if (activeMediaStream) {
+          activeMediaStream.getTracks().forEach(t => t.stop());
+          activeMediaStream = null;
+        }
+        updateRecordingButtonsUI(false);
+        showToast('Videoaufzeichnung gespeichert! Direkt zum Download oder Teilen bereit.');
+      };
+
+      recordingStartTime = Date.now();
+      activeMediaRecorder.start(500);
+      updateRecordingButtonsUI(true);
+      showToast(mode === 'canvas' ? 'In-App Video läuft! Jetzt würfeln & mischen.' : 'Tab-Aufnahme läuft!');
+    }
+
+    function stopActiveRecording() {
+      if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
+        activeMediaRecorder.stop();
+      }
+    }
+
+    function updateRecordingButtonsUI(isRec) {
+      const btnLabel = document.getElementById('btnStartCanvasRecLabel');
+      const navBadge = document.getElementById('navBadgeRec');
+      const timerBadge = document.getElementById('recTimerBadge');
+      if (isRec) {
+        btnLabel.textContent = 'Aufnahme stoppen & speichern';
+        navBadge.classList.remove('hidden');
+        timerBadge.className = 'text-xs font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 rec-dot';
+        timerBadge.textContent = 'REC läuft';
+      } else {
+        btnLabel.textContent = 'In-App Video starten';
+        navBadge.classList.add('hidden');
+        timerBadge.className = 'text-xs font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        timerBadge.textContent = 'Bereit';
+      }
+    }
+
+    async function shareRecordedVideo() {
+      if (!recordedBlob) {
+        showToast('Noch kein Video aufgenommen.', 'warn');
+        return;
+      }
+      const ext = recordedBlob.type.includes('mp4') ? 'mp4' : 'webm';
+      const file = new File([recordedBlob], 'packer-razz-draw.' + ext, { type: recordedBlob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: state.config.title,
+            text: 'Offizielles Razz-Auslosungsvideo: ' + state.config.title,
+            files: [file]
+          });
+          return;
+        } catch (err) {}
+      }
+      showToast('Direktes Datei-Teilen wird auf diesem Gerät nicht unterstützt – bitte „Video speichern“ klicken und bei Facebook anhängen.', 'warn');
+    }
+
+    // =========================================================================
+    // JSON BACKUP EXPORT / IMPORT
+    // =========================================================================
+    function exportBackupJson() {
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'packer-razz-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('JSON-Backup heruntergeladen.');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = migrateState(parsed);
+          syncConfigInputs();
+          renderAll();
+          persistUserAction();
+          showToast('Razz-Backup erfolgreich geladen!');
+        } catch (err) {
+          showToast('Ungültige JSON-Datei.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncConfigInputs() {
+      document.getElementById('inputRazzTitle').value = state.config.title;
+      document.getElementById('inputSlotCount').value = state.config.slotCount;
+      document.getElementById('inputSlotPrice').value = state.config.slotPrice;
+      document.getElementById('inputWinnerRank').value = state.config.winnerRank;
+      document.getElementById('inputPaypalInfo').value = state.config.paypalInfo;
+      document.getElementById('togglePaymentTracking').checked = Boolean(state.config.paymentTracking);
+      document.getElementById('timezoneSelect').value = state.timezone || 'Europe/Berlin';
+      document.getElementById('selectVisionModel').value = state.openRouterModel || 'google/gemini-2.5-flash';
+      document.getElementById('selectPoolMode').value = state.config.poolMode || 'all';
+      document.getElementById('selectMinDice').value = String(state.config.minDiceSum || 2);
+    }
+
+    function renderTabs() {
+      const tabs = ['setup', 'list', 'draw'];
+      const ids = {
+        setup: { btn: 'tabBtnSetup', view: 'viewSetup' },
+        list: { btn: 'tabBtnList', view: 'viewList' },
+        draw: { btn: 'tabBtnDraw', view: 'viewDraw' }
+      };
+      tabs.forEach(t => {
+        const btn = document.getElementById(ids[t].btn);
+        const view = document.getElementById(ids[t].view);
+        if (state.activeTab === t) {
+          view.classList.remove('hidden');
+          btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 bg-[#f1f5f3] text-[#203731]';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl transition whitespace-nowrap flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/60';
+        }
+      });
+    }
+
+    function renderKPIs() {
+      const total = state.config.slotCount;
+      const takenSlots = state.slots.filter(s => s.buyer.trim() !== '');
+      const paidSlots = takenSlots.filter(s => s.paid);
+      const buyers = getAggregatedBuyers();
+      const unpaidBuyers = buyers.filter(b => !b.allPaid);
+
+      document.getElementById('headerRazzSubtitle').textContent =
+        state.config.title + ' • ' + total + ' Lose à ' + formatEuro(state.config.slotPrice);
+      document.getElementById('navBadgeSlots').textContent = takenSlots.length + '/' + total;
+
+      document.getElementById('kpiSlots').textContent = takenSlots.length + ' / ' + total;
+      document.getElementById('kpiSlotsSub').textContent =
+        (total - takenSlots.length) === 0 ? 'Razz ist komplett voll!' : 'Noch ' + (total - takenSlots.length) + ' Lose frei';
+
+      document.getElementById('kpiVolume').textContent = formatEuro(total * state.config.slotPrice);
+      document.getElementById('kpiPricePerSlot').textContent = total + ' × ' + formatEuro(state.config.slotPrice) + ' pro Los';
+
+      if (state.config.paymentTracking) {
+        document.getElementById('kpiPaid').textContent =
+          formatEuro(paidSlots.length * state.config.slotPrice) + ' / ' + formatEuro(takenSlots.length * state.config.slotPrice);
+        document.getElementById('kpiUnpaidSub').textContent =
+          unpaidBuyers.length === 0 && takenSlots.length > 0
+            ? 'Alle Teilnehmer haben bezahlt ✓'
+            : unpaidBuyers.length + ' Person(en) noch offen';
+      } else {
+        document.getElementById('kpiPaid').textContent = 'Deaktiviert';
+        document.getElementById('kpiUnpaidSub').textContent = 'Admin-Verlosung ohne Tracking';
+      }
+
+      document.getElementById('kpiWinnerRank').tex
